@@ -1,4 +1,6 @@
 //! Every source of this crate runs the kit; mutants prove that each rule can fail.
+//!
+//! Pattern: Strategy – the kit rules run on every source; each mutant is one broken strategy.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};

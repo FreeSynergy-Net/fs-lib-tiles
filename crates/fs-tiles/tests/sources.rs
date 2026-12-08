@@ -1,4 +1,6 @@
 //! The sources: the fallback and provider tests of fs-maps on the new interface, and the limits.
+//!
+//! Pattern: Strategy – every source is used through the one trait.
 
 use std::sync::Arc;
 

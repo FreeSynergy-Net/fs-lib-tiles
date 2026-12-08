@@ -1,4 +1,6 @@
 //! Tile ids and coverage: the tests of fs-maps `coord.rs` and `bbox.rs` on the new interface, and the curve order.
+//!
+//! Pattern: Value object – ids and coverage are checked through their public values only.
 
 use fs_geo::{Bounds, Latitude, Longitude};
 use fs_tiles::{Coverage, TileCode, TileId, TileLimits, Zoom, ZoomRange};
