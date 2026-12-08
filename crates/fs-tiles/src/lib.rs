@@ -1,0 +1,33 @@
+//! The tile standard without I/O: tile ids and coverage in Web-Mercator, the interface of a tile source, the
+//! chain of sources and the limits of tile work.
+//!
+//! Pattern: Strategy – [`TileSource`] is where tiles come from; [`TileChain`] (Chain of Responsibility) and
+//! [`NoTiles`] (Null Object) are sources too.
+//!
+//! Not here: archives, network, disk, decoding of vector tiles, drawing.
+
+#![deny(missing_docs)]
+
+mod chain;
+mod code;
+mod coverage;
+mod data;
+mod id;
+mod limits;
+mod memory;
+mod none;
+mod size;
+mod source;
+mod zoom;
+
+pub use chain::TileChain;
+pub use code::TileCode;
+pub use coverage::Coverage;
+pub use data::{DataVersion, SourceInfo, TileData};
+pub use id::TileId;
+pub use limits::{TileLimitValues, TileLimits};
+pub use memory::MemoryTiles;
+pub use none::NoTiles;
+pub use size::{ByteSize, TileCount};
+pub use source::TileSource;
+pub use zoom::{Zoom, ZoomRange};

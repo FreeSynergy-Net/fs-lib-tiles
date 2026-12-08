@@ -1,0 +1,30 @@
+[package]
+name = "fs-tiles"
+description = "Map tiles without I/O: tile ids and coverage (Web-Mercator), the tile source interface, its chain and limits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+
+[dependencies]
+# Until fs-lib-geo and fs-lib-delivery are tagged: the reviewed-pending heads of their pushed branches.
+fs-geo = { git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
+fs-delivery = { git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "05cd1d5da6d7f290c5fefe01f76ce24c15b527b6" }
+fs-types = { version = "0.1.7", registry = "freesynergy" }
+# The provider rule (ADR 0045): `Capabilities`.
+fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
+async-trait = "0.1"
+# The foreign crates stay behind this crate: no type of theirs is in a public signature.
+bytes = "1"
+# The Hilbert curve of the PMTiles TileID, the crate the `pmtiles` reader uses.
+fast_hilbert = "2"
+toml = "0.9"
+
+[dev-dependencies]
+# The shipped catalog is checked with the real reader of the settings declaration format.
+fs-settings = { version = "0.5.0", registry = "freesynergy" }
+tokio = { version = "1", features = ["rt", "macros"] }
+
