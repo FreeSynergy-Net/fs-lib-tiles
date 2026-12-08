@@ -2,11 +2,17 @@
 //!
 //! Pattern: Value object – read from the active profile, never above the ceilings.
 
+mod defaults;
+
 use std::num::NonZeroUsize;
+use std::sync::LazyLock;
 
 use fs_types::coded::Coded;
 
 use crate::{ByteSize, TileCode, Zoom};
+
+/// No tile is larger than one page of the rpc side (`MAX_PAGE_BYTES` of `fs-rpc`, a fact of the protocol).
+const TILE_BYTES_CEILING: u64 = 32 * 1024 * 1024;
 
 /// The limits as a profile writes them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,7 +41,23 @@ impl TileLimits {
     /// # Errors
     /// `policy`: a value past its ceiling; the parameter `limit` names it.
     pub fn within_ceilings(values: TileLimitValues) -> Result<Self, Coded<TileCode>> {
-        todo!("{values:?}")
+        let mib = 1024 * 1024;
+        let ceilings = [
+            ("tile-bytes", values.tile_bytes, TILE_BYTES_CEILING),
+            ("directory-bytes", values.directory_bytes, 4 * mib),
+            ("directory-budget", values.directory_budget, 256 * mib),
+            ("in-flight", u64::from(values.in_flight), 16),
+        ];
+        let past = ceilings
+            .iter()
+            .find(|(_, value, ceiling)| !(1..=*ceiling).contains(value))
+            .map(|(name, ..)| *name)
+            // The highest zoom of PMTiles v3; zoom 0 alone is a valid limit.
+            .or_else(|| (values.max_zoom > 31).then_some("max-zoom"));
+        match past {
+            Some(name) => Err(Coded::new(TileCode::Policy).with_text("limit", name)),
+            None => Ok(Self { values }),
+        }
     }
 
     /// Largest tile.
@@ -59,7 +81,7 @@ impl TileLimits {
     /// Reads at the same time per archive.
     #[must_use]
     pub fn in_flight(&self) -> NonZeroUsize {
-        todo!()
+        NonZeroUsize::new(usize::from(self.values.in_flight)).unwrap_or(NonZeroUsize::MIN)
     }
 
     /// Highest zoom level.
@@ -70,7 +92,14 @@ impl TileLimits {
 }
 
 impl Default for TileLimits {
+    /// # Panics
+    /// Never in a built crate: the shipped file is part of it and a test reads it.
     fn default() -> Self {
-        todo!()
+        static SHIPPED: LazyLock<TileLimits> = LazyLock::new(|| {
+            defaults::shipped()
+                .and_then(|values| TileLimits::within_ceilings(values).ok())
+                .expect("the shipped catalog/settings.toml holds the tile limits")
+        });
+        *SHIPPED
     }
 }

@@ -2,8 +2,12 @@
 //!
 //! Pattern: Iterator – in TileID (Hilbert) order, the order a clustered PMTiles archive is written in.
 
+mod curve;
+
 use fs_geo::Bounds;
 
+use self::curve::{Curve, Rect};
+use crate::id::cell;
 use crate::{TileCount, TileId, Zoom, ZoomRange};
 
 /// Pattern: Iterator – the tiles of a box over a zoom range.
@@ -38,23 +42,67 @@ impl Coverage {
     /// How many tiles in all.
     #[must_use]
     pub fn count(&self) -> TileCount {
-        todo!()
+        TileCount(self.per_zoom().iter().map(|(_, n)| n.0).sum())
     }
 
     /// How many tiles per level.
     #[must_use]
     pub fn per_zoom(&self) -> Vec<(Zoom, TileCount)> {
-        todo!()
+        self.levels()
+            .map(|zoom| {
+                let rects = rects(&self.bounds, zoom);
+                (zoom, TileCount(rects.iter().map(Rect::tiles).sum()))
+            })
+            .collect()
     }
 
     /// The tiles, level by level, each level along the Hilbert curve.
     pub fn tiles(&self) -> impl Iterator<Item = TileId> + use<> {
-        std::iter::empty()
+        let bounds = self.bounds;
+        self.levels()
+            .flat_map(move |zoom| Curve::new(zoom, rects(&bounds, zoom)))
     }
 
     /// Whether the box touches `other`.
     #[must_use]
     pub fn overlaps(&self, other: &Bounds) -> bool {
-        todo!("{other:?}")
+        self.bounds.parts().iter().any(|a| {
+            other.parts().iter().any(|b| {
+                a.west() <= b.east()
+                    && a.east() >= b.west()
+                    && a.south() <= b.north()
+                    && a.north() >= b.south()
+            })
+        })
     }
+
+    fn levels(&self) -> impl Iterator<Item = Zoom> + use<> {
+        (self.zooms.min.0..=self.zooms.max.0).map(Zoom)
+    }
+}
+
+/// The columns and rows of `bounds` at `zoom`, as rectangles that share no tile.
+fn rects(bounds: &Bounds, zoom: Zoom) -> Vec<Rect> {
+    let mut rects: Vec<Rect> = bounds
+        .parts()
+        .iter()
+        .map(|part| {
+            let (west, north) = cell(part.west().degrees(), part.north().degrees(), zoom);
+            let (east, south) = cell(part.east().degrees(), part.south().degrees(), zoom);
+            Rect {
+                x: (west, east),
+                y: (north, south),
+            }
+        })
+        .collect();
+    // The two parts of a box over the antimeridian may meet at a low zoom.
+    if let [first, second] = rects[..]
+        && second.x.1 >= first.x.0
+    {
+        rects = vec![Rect {
+            x: (0, first.x.1.max(second.x.1)),
+            y: first.y,
+        }];
+    }
+    rects
 }

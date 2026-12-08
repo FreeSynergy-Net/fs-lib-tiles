@@ -20,7 +20,11 @@ impl TileData {
     /// # Errors
     /// `too-large`: more than `limits` allow.
     pub fn within(bytes: impl Into<Vec<u8>>, limits: &TileLimits) -> Result<Self, Coded<TileCode>> {
-        todo!("{} {limits:?}", bytes.into().len())
+        let bytes = bytes.into();
+        if bytes.len() as u64 > limits.tile_bytes().bytes() {
+            return Err(Coded::new(TileCode::TooLarge));
+        }
+        Ok(Self(bytes.into()))
     }
 
     /// The bytes.
@@ -32,7 +36,7 @@ impl TileData {
     /// How many bytes.
     #[must_use]
     pub fn size(&self) -> ByteSize {
-        todo!()
+        ByteSize::new(self.0.len() as u64)
     }
 }
 
@@ -77,7 +81,8 @@ impl DataVersion {
     /// The version `text`; `None` for an empty one or one with control characters.
     #[must_use]
     pub fn new(text: &str) -> Option<Self> {
-        todo!("{text}")
+        let usable = !text.is_empty() && !text.chars().any(char::is_control);
+        usable.then(|| Self(text.to_owned()))
     }
 }
 

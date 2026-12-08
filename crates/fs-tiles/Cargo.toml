@@ -16,6 +16,8 @@ fs-delivery = { git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev 
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 # The provider rule (ADR 0045): `Capabilities`.
 fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
+# The decision standard: a verdict of the terms is a `Ruling`.
+fs-kernel-decision = { version = "0.6.3", registry = "freesynergy" }
 async-trait = "0.1"
 # The foreign crates stay behind this crate: no type of theirs is in a public signature.
 bytes = "1"

@@ -16,7 +16,10 @@ impl Zoom {
     /// # Errors
     /// `invalid-zoom`: above the limit.
     pub fn new(level: u8, limits: &TileLimits) -> Result<Self, Coded<TileCode>> {
-        todo!("{level} {limits:?}")
+        if level > limits.max_zoom().0 {
+            return Err(Coded::new(TileCode::InvalidZoom));
+        }
+        Ok(Self(level))
     }
 
     /// The number.
@@ -39,7 +42,10 @@ impl ZoomRange {
     /// # Errors
     /// `invalid-zoom`: `min` above `max`.
     pub fn new(min: Zoom, max: Zoom) -> Result<Self, Coded<TileCode>> {
-        todo!("{min:?} {max:?}")
+        if min > max {
+            return Err(Coded::new(TileCode::InvalidZoom));
+        }
+        Ok(Self { min, max })
     }
 
     /// The lowest level.

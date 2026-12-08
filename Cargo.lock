@@ -312,6 +312,7 @@ dependencies = [
  "fs-delivery",
  "fs-geo",
  "fs-interfaces",
+ "fs-kernel-decision",
  "fs-settings",
  "fs-types",
  "tokio",

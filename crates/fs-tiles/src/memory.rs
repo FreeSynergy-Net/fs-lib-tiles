@@ -49,6 +49,6 @@ impl Sourced for MemoryTiles {
 #[async_trait]
 impl TileSource for MemoryTiles {
     async fn tile(&self, id: TileId) -> Result<Option<TileData>, Coded<TileCode>> {
-        todo!("{id:?} {}", self.tiles.len())
+        Ok(self.tiles.get(&id).cloned())
     }
 }
