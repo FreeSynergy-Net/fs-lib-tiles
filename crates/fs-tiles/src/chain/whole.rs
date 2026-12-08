@@ -49,7 +49,7 @@ pub(super) fn terms(links: &[Arc<dyn TileSource>]) -> Terms {
     if let Some(rate) = links
         .iter()
         .filter_map(|l| l.terms().rate())
-        .max_by_key(|r| r.pause())
+        .max_by_key(fs_delivery::Rate::pause)
     {
         terms = terms.with_rate(rate);
     }

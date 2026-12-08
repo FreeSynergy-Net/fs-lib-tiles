@@ -13,6 +13,8 @@ mod code;
 mod coverage;
 mod data;
 mod id;
+#[cfg(feature = "conformance")]
+pub mod kit;
 mod limits;
 mod memory;
 mod none;
