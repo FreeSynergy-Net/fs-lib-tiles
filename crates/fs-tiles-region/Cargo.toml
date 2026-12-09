@@ -15,10 +15,11 @@ fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 fs-kernel-decision = { version = "0.6.3", registry = "freesynergy" }
 toml = "0.9"
+tokio = { version = "1", features = ["time"] }
 
 [dev-dependencies]
 fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
 # The shipped catalog is checked with the real reader of the settings declaration format.
 fs-settings = { version = "0.5.0", registry = "freesynergy" }
 tempfile = "3"
-tokio = { version = "1", features = ["rt", "macros"] }
+tokio = { version = "1", features = ["rt", "macros", "test-util"] }

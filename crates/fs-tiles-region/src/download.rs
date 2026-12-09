@@ -82,7 +82,8 @@ impl RegionDownload {
         })
     }
 
-    /// The tile count and a guess of the size, measuring at most `sample` tiles.
+    /// The tile count and a guess of the size, measuring at most `sample` tiles; a rate of the Terms
+    /// paces every request.
     ///
     /// # Errors
     /// `empty`: the source has none of the ordered levels. Any failure of the source.
@@ -91,7 +92,7 @@ impl RegionDownload {
         estimate(self.source.as_ref(), coverage, sample).await
     }
 
-    /// Loads every tile into `target`, which appears only when all is there.
+    /// Loads every tile into `target`, which appears only when all is there; a rate of the Terms paces every request.
     ///
     /// # Errors
     /// `cancelled`: the observer said stop. `empty`: the source had no tile. `io`: also when `target` exists. Any
@@ -116,7 +117,12 @@ impl RegionDownload {
             missing: 0,
             bytes: 0,
         };
-        for id in coverage.tiles() {
+        for (index, id) in (0_u64..).zip(coverage.tiles()) {
+            if index > 0
+                && let Some(rate) = self.source.terms().rate()
+            {
+                tokio::time::sleep(rate.pause()).await;
+            }
             match self.source.tile(id).await? {
                 Some(tile) => {
                     progress.bytes += tile.size().bytes();

@@ -78,6 +78,11 @@ pub(crate) async fn estimate(
         }
         if index == taken * tiles.get() / picks {
             taken += 1;
+            if index > 0
+                && let Some(rate) = source.terms().rate()
+            {
+                tokio::time::sleep(rate.pause()).await;
+            }
             if let Some(tile) = source.tile(id).await? {
                 bytes += tile.size().bytes();
             }
