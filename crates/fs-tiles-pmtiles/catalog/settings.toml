@@ -1,0 +1,14 @@
+# How a remote archive is opened. A profile may be stricter or looser, never past the floor, which is code.
+version = "0.1"
+
+[[setting]]
+owner = "fs.tiles"
+key = "fs.tiles.open.seconds"
+group = "network"
+schema = { type = "integer", minimum = 1, maximum = 60, default = 8 }
+
+[[setting]]
+owner = "fs.tiles"
+key = "fs.tiles.open.backoff-seconds"
+group = "network"
+schema = { type = "integer", minimum = 1, maximum = 3600, default = 30 }

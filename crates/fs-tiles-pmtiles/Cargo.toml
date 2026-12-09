@@ -1,0 +1,72 @@
+[package]
+name = "fs-tiles-pmtiles"
+description = "PMTiles v3 archives of vector tiles behind TileSource: file and HTTP ranges, with limits on what is read"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# Loopback range server, crafted archives and a fixture writer. Test equipment, never in `default`.
+testutil = ["pmtiles/write", "tokio/net", "tokio/io-util"]
+# The conformance kit of `RangeRead` and the hostile archives every one of them runs. Test equipment too.
+conformance = ["testutil", "dep:fs-conformance", "dep:futures-util", "fs-delivery/conformance"]
+
+[dependencies]
+fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "031018af887e53b46b05bb1fafa439a31ebbe9d0", features = ["http"] }
+fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
+fs-types = { version = "0.1.7", registry = "freesynergy" }
+async-trait = "0.1"
+bytes = "1"
+# The foreign reader stays behind this crate. No `zstd` (a C library), no `http-async`: bytes come through RangeRead.
+pmtiles = { version = "0.28.1", default-features = false, features = ["file-async-tokio", "brotli"] }
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+brotli = "8"
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+toml = "0.9"
+fs-conformance = { version = "0.1.7", registry = "freesynergy", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
+
+[dev-dependencies]
+# The shipped catalog is checked with the real reader of the settings declaration format.
+fs-settings = { version = "0.5.0", registry = "freesynergy" }
+tempfile = "3"
+fs-conformance = { version = "0.1.7", registry = "freesynergy" }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+fs-tiles = { version = "0.0.1", path = "../fs-tiles", features = ["conformance"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[[test]]
+name = "conformance"
+required-features = ["conformance"]
+
+[[test]]
+name = "hostile"
+required-features = ["testutil"]
+
+[[test]]
+name = "hostile_zero"
+required-features = ["testutil"]
+
+[[test]]
+name = "remote"
+required-features = ["testutil"]
+
+[[test]]
+name = "remote_policy"
+required-features = ["testutil"]
+
+[[test]]
+name = "remote_replaced"
+required-features = ["testutil"]
+
+[[test]]
+name = "source"
+required-features = ["testutil"]
+
+[[example]]
+name = "fetch_tiles"
+required-features = ["testutil"]

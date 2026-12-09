@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-tiles"]
+members = ["crates/fs-tiles", "crates/fs-tiles-pmtiles"]
 
 [workspace.package]
 version = "0.0.1"

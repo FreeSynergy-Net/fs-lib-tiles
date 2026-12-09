@@ -8,8 +8,6 @@ use std::sync::{Mutex, PoisonError};
 
 use pmtiles::{DirEntry, Directory, DirectoryCache, PmtResult, TileId};
 
-const BUDGET_BYTES: usize = 64 * 1024 * 1024;
-
 #[derive(Default)]
 struct Held {
     directories: HashMap<u64, Directory>,
@@ -18,17 +16,27 @@ struct Held {
 }
 
 /// The directories of one archive.
-#[derive(Default)]
-pub(super) struct BoundedDirectories(Mutex<Held>);
+pub(crate) struct BoundedDirectories {
+    held: Mutex<Held>,
+    budget: usize,
+}
 
 impl BoundedDirectories {
+    /// Holds at most `budget` bytes of directories.
+    pub(crate) fn new(budget: usize) -> Self {
+        Self {
+            held: Mutex::default(),
+            budget,
+        }
+    }
+
     fn keep(&self, offset: u64, directory: Directory) {
         let size = directory.get_approx_byte_size();
-        if size > BUDGET_BYTES {
+        if size > self.budget {
             return;
         }
-        let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        while held.bytes + size > BUDGET_BYTES {
+        let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
+        while held.bytes + size > self.budget {
             let Some(oldest) = held.order.pop_front() else {
                 break;
             };
@@ -53,7 +61,7 @@ impl DirectoryCache for BoundedDirectories {
         fetcher: impl Future<Output = PmtResult<Directory>> + Send,
     ) -> PmtResult<Option<DirEntry>> {
         {
-            let held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+            let held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
             if let Some(directory) = held.directories.get(&offset) {
                 return Ok(directory.find_tile_id(tile_id).copied());
             }

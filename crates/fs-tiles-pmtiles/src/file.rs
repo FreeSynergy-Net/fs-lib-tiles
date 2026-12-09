@@ -1,44 +1,96 @@
-//! Local PMTiles file as a tile source.
+//! A local archive file.
 //!
-//! Pattern: Adapter — an archive over the file backend, behind [`TileSource`].
+//! Pattern: Adapter – the file backend of the `pmtiles` crate behind [`RangeRead`].
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use async_trait::async_trait;
-use bytes::Bytes;
-use pmtiles::FileBackend;
+use fs_delivery::{ByteRange, RangeAnswer, Reach, SourceId, Sourced, Terms};
+use fs_tiles::TileCode;
+use fs_types::coded::Coded;
+use pmtiles::{AsyncBackend, FileBackend};
 
-use super::pmt::{Archive, IN_FLIGHT};
-use super::{SourceInfo, TileSource};
-use crate::error::Result;
+use crate::RangeRead;
+use crate::failure::coded;
 
-/// A local PMTiles file (an offline region package, or any downloaded PMTiles).
-pub struct PmtilesFileSource {
-    id: String,
-    archive: Archive<FileBackend>,
+/// Pattern: Value object – the absolute path of a `.pmtiles` file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ArchivePath(PathBuf);
+
+impl ArchivePath {
+    /// The path of an archive.
+    ///
+    /// # Errors
+    /// `policy`: not absolute, or not named `.pmtiles`.
+    pub fn new(path: impl Into<PathBuf>) -> Result<Self, Coded<TileCode>> {
+        let path = path.into();
+        let named = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pmtiles"));
+        if !path.is_absolute() || !named {
+            return Err(Coded::new(TileCode::Policy));
+        }
+        Ok(Self(path))
+    }
+
+    /// The path.
+    #[must_use]
+    pub fn as_path(&self) -> &Path {
+        &self.0
+    }
 }
 
-impl PmtilesFileSource {
-    /// Open a PMTiles file of MVT tiles; anything else is refused here.
-    pub async fn open(path: impl AsRef<Path>) -> Result<Self> {
-        let path = path.as_ref();
-        let backend = FileBackend::try_from(path).await?;
+/// Pattern: Adapter – byte ranges of a local file (an offline region package, or any downloaded archive).
+#[derive(Clone)]
+pub struct FileRange {
+    backend: Arc<FileBackend>,
+    id: SourceId,
+    terms: Terms,
+}
+
+impl FileRange {
+    /// Opens the file.
+    ///
+    /// # Errors
+    /// `io`: it cannot be opened. `policy`: its name cannot be a source id.
+    pub async fn open(path: &ArchivePath, terms: Terms) -> Result<Self, Coded<TileCode>> {
+        let id = SourceId::local(&format!("file:{}", path.0.display()))
+            .map_err(|_| Coded::new(TileCode::Policy))?;
+        let backend = FileBackend::try_from(path.as_path())
+            .await
+            .map_err(|_| Coded::new(TileCode::Io))?;
         Ok(Self {
-            id: format!("file:{}", path.display()),
-            archive: Archive::open(backend, IN_FLIGHT).await?,
+            backend: Arc::new(backend),
+            id,
+            terms,
         })
     }
 }
 
+impl Sourced for FileRange {
+    fn id(&self) -> &SourceId {
+        &self.id
+    }
+    fn terms(&self) -> &Terms {
+        &self.terms
+    }
+    fn reach(&self) -> Reach {
+        Reach::Device
+    }
+}
+
 #[async_trait]
-impl TileSource for PmtilesFileSource {
-    fn id(&self) -> String {
-        self.id.clone()
-    }
-    async fn get_tile(&self, z: u8, x: u32, y: u32) -> Result<Option<Bytes>> {
-        self.archive.tile(z, x, y).await
-    }
-    fn info(&self) -> Option<SourceInfo> {
-        Some(self.archive.info())
+impl RangeRead for FileRange {
+    async fn read(&self, range: ByteRange) -> Result<RangeAnswer, Coded<TileCode>> {
+        let length =
+            usize::try_from(range.length().get()).map_err(|_| Coded::new(TileCode::TooLarge))?;
+        let response = self
+            .backend
+            .read(range.offset(), length)
+            .await
+            .map_err(|e| coded(&e))?;
+        RangeAnswer::within(range, Vec::from(response.bytes), None)
+            .map_err(|_| Coded::new(TileCode::TooLarge))
     }
 }

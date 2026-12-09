@@ -14,4 +14,5 @@ Not released yet.
 
 ## For developers
 
-- Crate `fs-tiles` (no I/O). Licence: MIT OR Apache-2.0.
+- Crate `fs-tiles` (no I/O). Crate `fs-tiles-pmtiles` (PMTiles v3 archives from a file or over HTTP, with limits on
+  what an archive can make us read). Licence: MIT OR Apache-2.0.

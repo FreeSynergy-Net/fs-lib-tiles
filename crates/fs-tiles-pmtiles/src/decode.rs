@@ -2,21 +2,13 @@
 //!
 //! Pattern: Strategy (one per compression) + Guard — a few KB can claim to be gigabytes. The reader
 //! of the `pmtiles` crate decompresses to the end, so tiles are decoded here and directories are
-//! tried here first (`guard.rs`). The work runs off the serving thread.
+//! tried here first (`guard.rs`). The work runs off the serving thread. The limits are `TileLimits`.
 
 use std::io::{self, Read};
 
 use bytes::Bytes;
 use flate2::bufread::GzDecoder;
 use pmtiles::Compression;
-
-/// Largest tile a source hands out. At most `MAX_PAGE_BYTES` of the rpc side, checked in its test, and
-/// lower, because answers wait in the connection's write queue (`DESIGN.md`).
-pub const MAX_TILE_BYTES: usize = 8 * 1024 * 1024;
-/// Largest directory, decompressed; it parses to at most six times this. A writer grows its leaves
-/// until the root fits 16 KiB, about 2 500 entries: a planet of some 350 million entries has leaves of
-/// about 150 000 entries, 1 to 2 MiB (reckoned, see `DESIGN.md`).
-pub(super) const MAX_DIRECTORY_BYTES: usize = 4 * 1024 * 1024;
 
 fn up_to(reader: impl Read, limit: usize) -> io::Result<Option<Bytes>> {
     // All at once: pages not written cost nothing, and growing by doubling would cost twice the limit.
@@ -38,7 +30,7 @@ fn decode(compression: Compression, raw: &Bytes, limit: usize) -> io::Result<Opt
 }
 
 /// The bytes behind `raw`; `None` if there are more than `limit`.
-pub(super) async fn bounded(
+pub(crate) async fn bounded(
     compression: Compression,
     raw: Bytes,
     limit: usize,
@@ -53,6 +45,8 @@ pub(super) async fn bounded(
 
 #[cfg(test)]
 mod tests {
+    //! Pattern: Test Double – an endless reader that counts what was taken.
+
     use std::cell::Cell;
 
     use super::*;

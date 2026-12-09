@@ -3,17 +3,26 @@
 //! Pattern: Decorator over `AsyncBackend` — refuses a read larger than a tile may be, before it
 //! happens, and tries every directory with a limit before the reader decompresses it without one.
 //! The reader keeps the layout of the archive to itself, so it is read here from the fixed v3 header.
-//! A read of another version is refused here, first of all.
+//! A read of another version is refused here, first of all. The limits are `TileLimits`.
 
-use std::io;
 use std::sync::{Arc, OnceLock};
 
 use bytes::Bytes;
+use fs_tiles::{TileCode, TileLimits};
+use fs_types::coded::Coded;
 use pmtiles::{AsyncBackend, BackendResponse, Compression, PmtError, PmtResult};
 
-use super::decode::{MAX_DIRECTORY_BYTES, MAX_TILE_BYTES, bounded};
+use crate::decode::bounded;
+use crate::failure::carried;
 
+/// The header of PMTiles v3, and the opening read of the reader: header and root directory fit into it.
 const HEADER_BYTES: usize = 127;
+const OPENING_BYTES: usize = 16 * 1024;
+
+/// A size of the limits as memory counts it.
+pub(crate) fn memory(size: fs_tiles::ByteSize) -> usize {
+    usize::try_from(size.bytes()).unwrap_or(usize::MAX)
+}
 
 fn word(header: &[u8], at: usize) -> Option<u64> {
     Some(u64::from_le_bytes(header.get(at..at + 8)?.try_into().ok()?))
@@ -45,44 +54,47 @@ impl Layout {
 
 /// What the first read told about the archive.
 #[derive(Default)]
-pub(super) struct Facts {
+pub(crate) struct Facts {
     layout: OnceLock<Layout>,
     version: OnceLock<String>,
 }
 
 impl Facts {
     /// `ETag` or `Last-Modified` of the first read, if the backend has one.
-    pub(super) fn version(&self) -> Option<String> {
-        self.version.get().cloned()
-    }
-}
-
-/// The error of a read larger than a tile may be; `pmt.rs` knows it again.
-pub(super) fn too_large() -> PmtError {
-    PmtError::Reading(io::ErrorKind::FileTooLarge.into())
-}
-
-async fn check_directory(compression: Compression, raw: Bytes) -> PmtResult<()> {
-    // What cannot be read here the reader refuses itself, with its own words.
-    if matches!(compression, Compression::Zstd | Compression::Unknown) {
-        return Ok(());
-    }
-    match bounded(compression, raw, MAX_DIRECTORY_BYTES).await? {
-        Some(_) => Ok(()),
-        None => Err(PmtError::Reading(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "a directory of the archive is too large",
-        ))),
+    pub(crate) fn version(&self) -> Option<&str> {
+        self.version.get().map(String::as_str)
     }
 }
 
 /// The backend `B` behind the limits.
-pub(super) struct Guarded<B> {
-    pub(super) inner: B,
-    pub(super) facts: Arc<Facts>,
+pub(crate) struct Guarded<B> {
+    pub(crate) inner: B,
+    pub(crate) facts: Arc<Facts>,
+    pub(crate) limits: TileLimits,
 }
 
 impl<B: AsyncBackend + Sync + Send> Guarded<B> {
+    /// No read is larger than the largest thing it may be for.
+    fn largest_read(&self) -> usize {
+        memory(self.limits.tile_bytes())
+            .max(memory(self.limits.directory_bytes()))
+            .max(OPENING_BYTES)
+    }
+
+    async fn check_directory(&self, compression: Compression, raw: Bytes) -> PmtResult<()> {
+        // What cannot be read here the reader refuses itself, with its own words.
+        if matches!(compression, Compression::Zstd | Compression::Unknown) {
+            return Ok(());
+        }
+        let limit = memory(self.limits.directory_bytes());
+        match bounded(compression, raw, limit).await? {
+            Some(_) => Ok(()),
+            None => Err(carried(
+                Coded::new(TileCode::TooLarge).with_text("what", "directory"),
+            )),
+        }
+    }
+
     async fn first_read(&self, response: &BackendResponse) -> PmtResult<()> {
         if let Some(version) = &response.data_version_string {
             let _ = self.facts.version.set(version.clone());
@@ -98,7 +110,8 @@ impl<B: AsyncBackend + Sync + Send> Guarded<B> {
             && start <= end
             && end <= response.bytes.len()
         {
-            check_directory(layout.internal, response.bytes.slice(start..end)).await?;
+            self.check_directory(layout.internal, response.bytes.slice(start..end))
+                .await?;
         }
         Ok(())
     }
@@ -106,8 +119,8 @@ impl<B: AsyncBackend + Sync + Send> Guarded<B> {
 
 impl<B: AsyncBackend + Sync + Send> AsyncBackend for Guarded<B> {
     async fn read(&self, offset: u64, length: usize) -> PmtResult<BackendResponse> {
-        if length > MAX_TILE_BYTES {
-            return Err(too_large());
+        if length > self.largest_read() {
+            return Err(carried(Coded::new(TileCode::TooLarge)));
         }
         let response = self.inner.read(offset, length).await?;
         // Bytes of another version are not the bytes this directory points at: say so before
@@ -124,7 +137,8 @@ impl<B: AsyncBackend + Sync + Send> AsyncBackend for Guarded<B> {
         } else if let Some(layout) = self.facts.layout.get()
             && layout.is_leaf(offset)
         {
-            check_directory(layout.internal, response.bytes.clone()).await?;
+            self.check_directory(layout.internal, response.bytes.clone())
+                .await?;
         }
         Ok(response)
     }

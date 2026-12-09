@@ -1,66 +1,93 @@
-//! Remote PMTiles archive as a tile source.
+//! A remote archive, read with range requests.
 //!
-//! Pattern: Adapter — an archive over the HTTP backend, behind [`TileSource`], with the usage policy
-//! applied at construction.
+//! Pattern: Adapter – `HttpReach::range` of the shared base behind [`RangeRead`]. Usage policy, redirects, limits of
+//! the body and the place of a secret are all decided there.
+
+use std::sync::Arc;
 
 use async_trait::async_trait;
-use bytes::Bytes;
-use pmtiles::reqwest::{Client, Url};
+use fs_delivery::{
+    ByteRange, Credential, DeliveryCode, HttpReach, RangeAnswer, Reach, RemoteAddress, Secret,
+    SourceId, Sourced, Terms,
+};
+use fs_tiles::TileCode;
+use fs_types::coded::{Coded, ErrorCode};
 
-use super::http_backend::{HttpBackend, http_client};
-use super::pmt::{Archive, IN_FLIGHT};
-use super::policy::{check_url, public_id};
-use super::{SourceInfo, TileSource};
-use crate::error::Result;
+use crate::RangeRead;
 
-/// A remote PMTiles archive read with HTTP range requests (header + root directory first, then
-/// leaf directories and tiles on demand). Directories are cached in memory, within a budget.
-pub struct PmtilesHttpSource {
-    url: Url,
-    archive: Archive<HttpBackend>,
+/// Pattern: Null Object – no vault: a source that needs a login is told `login-missing`.
+struct NoCredential;
+
+impl Credential for NoCredential {
+    fn attach(&self, _to: &SourceId) -> Option<Secret> {
+        None
+    }
 }
 
-impl PmtilesHttpSource {
-    /// `user_agent` is mandatory and must identify the application (e.g.
-    /// `"FreeSynergy-Maps/0.1 (+https://example.org; contact: ops@example.org)"`); library
-    /// defaults are rejected, as the OSMF policy requires. At most 4 requests are in flight.
-    pub async fn open(url: &str, user_agent: &str) -> Result<Self> {
-        Self::open_with(url, user_agent, IN_FLIGHT).await
-    }
+/// Pattern: Adapter – byte ranges of one address. The secret is asked for at every request and never kept.
+#[derive(Clone)]
+pub struct HttpRange {
+    address: RemoteAddress,
+    id: SourceId,
+    reach: HttpReach,
+    terms: Terms,
+    credential: Arc<dyn Credential>,
+}
 
-    /// Like [`PmtilesHttpSource::open`] with a custom in-flight request limit.
-    pub async fn open_with(url: &str, user_agent: &str, max_in_flight: usize) -> Result<Self> {
-        let client = http_client(user_agent)?;
-        Self::connect(client, check_url(url)?, max_in_flight).await
+impl HttpRange {
+    /// The archive at `address`; nothing is sent yet.
+    #[must_use]
+    pub fn new(
+        address: RemoteAddress,
+        reach: &HttpReach,
+        terms: Terms,
+        credential: Option<Arc<dyn Credential>>,
+    ) -> Self {
+        Self {
+            id: address.id(),
+            address,
+            reach: reach.clone(),
+            terms,
+            credential: credential.unwrap_or_else(|| Arc::new(NoCredential)),
+        }
     }
+}
 
-    pub(super) async fn connect(client: Client, url: Url, max_in_flight: usize) -> Result<Self> {
-        let backend = HttpBackend {
-            client,
-            url: url.clone(),
-        };
-        Ok(Self {
-            url,
-            archive: Archive::open(backend, max_in_flight).await?,
-        })
+/// The failure of the base as a tile failure; its code stays as the `cause`.
+fn failure(error: &Coded<DeliveryCode>) -> Coded<TileCode> {
+    let code = match error.code() {
+        DeliveryCode::SourceModified => TileCode::SourceModified,
+        DeliveryCode::TooManyBytes => TileCode::TooLarge,
+        DeliveryCode::Http | DeliveryCode::RangeUnsupported => TileCode::SourceUnavailable,
+        // Everything else the base refuses is a rule that forbids it.
+        _ => TileCode::Policy,
+    };
+    Coded::new(code).with_text("cause", error.code().as_str())
+}
+
+impl Sourced for HttpRange {
+    fn id(&self) -> &SourceId {
+        &self.id
+    }
+    fn terms(&self) -> &Terms {
+        &self.terms
+    }
+    /// The farthest a request to a server goes; whether it is our own server this adapter cannot know.
+    fn reach(&self) -> Reach {
+        Reach::Provider
     }
 }
 
 #[async_trait]
-impl TileSource for PmtilesHttpSource {
-    fn id(&self) -> String {
-        public_id(&self.url)
-    }
-    async fn get_tile(&self, z: u8, x: u32, y: u32) -> Result<Option<Bytes>> {
-        self.archive.tile(z, x, y).await
-    }
-    fn info(&self) -> Option<SourceInfo> {
-        Some(self.archive.info())
-    }
-    fn cache_id(&self) -> String {
-        self.url.to_string()
-    }
-    fn version(&self) -> Option<String> {
-        self.archive.version()
+impl RangeRead for HttpRange {
+    async fn read(&self, range: ByteRange) -> Result<RangeAnswer, Coded<TileCode>> {
+        let key = self
+            .terms
+            .key_for(&self.id, self.credential.as_ref())
+            .map_err(|e| failure(&e))?;
+        self.reach
+            .range(&self.address, range, key.as_ref(), None)
+            .await
+            .map_err(|e| failure(&e))
     }
 }
