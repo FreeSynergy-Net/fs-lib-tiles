@@ -6,6 +6,7 @@
 #![allow(dead_code)]
 
 use std::path::Path;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use fs_delivery::{HttpReach, RemoteAddress, RemoteRules, Terms, UserAgent};
 use fs_tiles::{TileCode, TileId, TileLimitValues, TileLimits, Zoom};
@@ -50,7 +51,10 @@ pub async fn crafted(
     dir: &Path,
     bytes: &[u8],
 ) -> Result<PmtilesArchive<FileRange>, Coded<TileCode>> {
-    let path = dir.join("crafted.pmtiles");
+    // A name of its own: Windows does not overwrite a file an archive still holds open.
+    static NUMBER: AtomicU32 = AtomicU32::new(0);
+    let number = NUMBER.fetch_add(1, Ordering::Relaxed);
+    let path = dir.join(format!("crafted-{number}.pmtiles"));
     std::fs::write(&path, bytes).unwrap();
     file(&path).await
 }

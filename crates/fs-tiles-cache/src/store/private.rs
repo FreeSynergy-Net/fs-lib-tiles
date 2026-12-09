@@ -23,10 +23,14 @@ fn reached_by_this_user_alone(_: &Path, found: &fs::Metadata) -> bool {
     found.uid() == rustix::process::geteuid().as_raw() && found.mode() & 0o077 == 0
 }
 
-/// Windows has no mode bits: the folder must lie in the user's own profile.
+/// Windows has no mode bits: the folder must lie in the user's own profile. Both are resolved first, as one folder
+/// has more than one spelling there (short names such as `RUNNER~1`).
 #[cfg(windows)]
 fn reached_by_this_user_alone(path: &Path, _: &fs::Metadata) -> bool {
-    std::env::var_os("LOCALAPPDATA").is_some_and(|own| path.starts_with(own))
+    std::env::var_os("LOCALAPPDATA")
+        .and_then(|own| fs::canonicalize(own).ok())
+        .zip(fs::canonicalize(path).ok())
+        .is_some_and(|(own, path)| path.starts_with(own))
 }
 
 #[cfg(not(any(unix, windows)))]
