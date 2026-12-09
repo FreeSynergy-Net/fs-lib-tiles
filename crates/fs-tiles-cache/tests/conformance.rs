@@ -9,9 +9,9 @@ use async_trait::async_trait;
 use fs_delivery::{Permission, Reach, SourceId, Sourced, Terms};
 use fs_tiles::kit::{Fixture, check_tile_source};
 use fs_tiles::{MemoryTiles, TileCode, TileData, TileId, TileLimits, TileSource, Zoom};
-use fs_types::coded::Coded;
 use fs_tiles_cache::kit::{Outage, check_decorator};
 use fs_tiles_cache::{CacheLimits, CachePlace, Cached, TileStore};
+use fs_types::coded::Coded;
 
 fn id(x: u32) -> TileId {
     TileId::new(Zoom::new(2, &TileLimits::default()).unwrap(), x, 0).unwrap()
@@ -94,7 +94,7 @@ fn switched(cache: Permission) -> (Switched, Cut) {
 }
 
 fn store(dir: &std::path::Path) -> Arc<TileStore> {
-    let place = CachePlace::new(dir).unwrap();
+    let place = CachePlace::new(dir.join("cache")).unwrap();
     Arc::new(TileStore::open(place, CacheLimits::default()).unwrap())
 }
 

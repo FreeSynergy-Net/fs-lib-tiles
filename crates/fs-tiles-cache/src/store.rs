@@ -8,6 +8,7 @@ mod index;
 mod maintenance;
 #[cfg(test)]
 mod model;
+mod private;
 mod shelf;
 #[cfg(test)]
 mod tests;
@@ -15,6 +16,7 @@ mod versions;
 
 use std::collections::HashMap;
 use std::fs;
+use std::path::Path;
 use std::sync::atomic::AtomicU64;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -24,7 +26,7 @@ use fs_tiles::{ByteSize, TileCode, TileData, TileId, TileLimits};
 use fs_types::coded::Coded;
 
 use crate::{CacheLimits, CachePlace, CacheStats};
-use disk::{HEADER, io, make_dirs, now_secs, path_of, read_tile, scan, touch, write_private};
+use disk::{HEADER, io, now_secs, path_of, read_tile, scan, touch, write_private};
 use index::{Inner, Key};
 pub(crate) use shelf::Shelf;
 
@@ -51,10 +53,11 @@ impl TileStore {
     /// Opens and scans the cache directory, made if needed. What is over the limit goes at once, oldest first.
     ///
     /// # Errors
-    /// `io`.
+    /// `cache-place`: the directory, or one inside that the cache opens, is a link, belongs to another user or is
+    /// open to group or others. `io`.
     pub fn open(place: CachePlace, limits: CacheLimits) -> Result<Self, Coded<TileCode>> {
-        make_dirs(place.dir()).map_err(io)?;
-        let mut found = scan(place.dir()).map_err(io)?;
+        private::make(place.dir(), place.dir())?;
+        let mut found = scan(place.dir())?;
         found.sort_by_key(|f| f.used);
         let mut inner = Inner::default();
         for f in found {
@@ -70,6 +73,26 @@ impl TileStore {
         };
         store.evict(&mut lock(&store.inner));
         Ok(store)
+    }
+
+    /// Whether the folder of the entry file `path` may be opened now.
+    fn reachable(&self, path: &Path) -> bool {
+        path.parent()
+            .is_some_and(|folder| private::open_to_us(self.place.dir(), folder) == Ok(true))
+    }
+
+    /// The tile of the entry file `path`, if the way to it is still this user's alone.
+    fn kept(&self, path: &Path) -> Option<TileData> {
+        self.reachable(path)
+            .then(|| read_tile(path, &self.tiles))
+            .flatten()
+    }
+
+    /// Removes an entry file, never one behind a folder the cache may not open.
+    fn discard(&self, path: &Path) {
+        if self.reachable(path) {
+            let _ = fs::remove_file(path);
+        }
     }
 
     /// Counters and sizes now.
@@ -128,7 +151,7 @@ impl TileStore {
             inner.counters.misses += 1;
             return None;
         }
-        if let Some(tile) = read_tile(&path, &self.tiles) {
+        if let Some(tile) = self.kept(&path) {
             inner.touch(key);
             inner.counters.hits += 1;
             drop(inner);
@@ -137,7 +160,7 @@ impl TileStore {
         } else {
             // The file vanished or is damaged: forget it.
             inner.remove(&key);
-            let _ = fs::remove_file(&path);
+            self.discard(&path);
             inner.counters.misses += 1;
             None
         }
@@ -170,18 +193,18 @@ impl TileStore {
         let replaced = inner.remove(&key).is_some();
         if size > max || tile.size() > self.tiles.tile_bytes() {
             if replaced {
-                let _ = fs::remove_file(&path);
+                self.discard(&path);
             }
             return Ok(false);
         }
-        let stored = path.parent().map_or(Ok(()), make_dirs).and_then(|()| {
-            write_private(
-                &self.tmp_counter,
-                &path,
-                &[&now.to_le_bytes(), tile.as_bytes()],
-            )
-        });
-        if let Err(e) = stored {
+        let folder = path.parent().unwrap_or(self.place.dir());
+        private::make(self.place.dir(), folder)?;
+        let written = write_private(
+            &self.tmp_counter,
+            &path,
+            &[&now.to_le_bytes(), tile.as_bytes()],
+        );
+        if let Err(e) = written {
             let _ = fs::remove_file(&path);
             return Err(io(e));
         }

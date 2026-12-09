@@ -21,12 +21,7 @@ pub enum CacheKitCode {
 impl ErrorCode for CacheKitCode {
     const PREFIX: &'static str = "tiles-cache-kit-error-";
 
-    const ALL: &'static [Self] = &[
-        Self::Answers,
-        Self::Source,
-        Self::Forbidden,
-        Self::Offline,
-    ];
+    const ALL: &'static [Self] = &[Self::Answers, Self::Source, Self::Forbidden, Self::Offline];
 
     fn as_str(self) -> &'static str {
         match self {

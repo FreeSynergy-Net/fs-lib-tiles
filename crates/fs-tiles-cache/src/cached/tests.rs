@@ -114,7 +114,7 @@ fn id(x: u32) -> TileId {
 fn store(keep: Option<Duration>) -> (tempfile::TempDir, Arc<TileStore>) {
     let d = tempfile::tempdir().unwrap();
     let limits = CacheLimits::new(ByteSize::new(1000), keep);
-    let store = TileStore::open(CachePlace::new(d.path()).unwrap(), limits).unwrap();
+    let store = TileStore::open(CachePlace::new(d.path().join("cache")).unwrap(), limits).unwrap();
     (d, Arc::new(store))
 }
 
@@ -162,7 +162,7 @@ async fn terms_that_forbid_caching_leave_the_store_untouched() {
     state.store(AWAY, Ordering::SeqCst);
     assert!(cached.tile(id(1)).await.is_err());
     assert_eq!(c.stats(), before);
-    assert!(!d.path().join("versions").exists());
+    assert!(!d.path().join("cache/versions").exists());
 }
 
 #[tokio::test]

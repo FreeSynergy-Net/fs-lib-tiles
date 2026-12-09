@@ -8,8 +8,19 @@ use std::time::Duration;
 use fs_delivery::{DataVersion, SourceId};
 use fs_tiles::{ByteSize, TileData, TileId, TileLimitValues, TileLimits, Zoom};
 
+#[cfg(unix)]
+mod private;
+
 use super::Shelf;
 use crate::{CacheLimits, CachePlace, TileStore};
+
+/// A temporary folder of this user alone, as a cache wants it.
+fn private_dir() -> tempfile::TempDir {
+    let mut builder = tempfile::Builder::new();
+    #[cfg(unix)]
+    builder.permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700));
+    builder.tempdir().unwrap()
+}
 
 pub(super) fn open(dir: &Path, max: u64, keep: Option<Duration>) -> TileStore {
     let limits = CacheLimits::new(ByteSize::new(max), keep);
@@ -17,7 +28,7 @@ pub(super) fn open(dir: &Path, max: u64, keep: Option<Duration>) -> TileStore {
 }
 
 fn store(max: u64) -> (tempfile::TempDir, TileStore) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = private_dir();
     let store = open(dir.path(), max, None);
     (dir, store)
 }
@@ -136,7 +147,7 @@ fn a_tile_past_its_keep_time_is_a_miss_and_stays() {
 
 #[test]
 fn survives_restart_and_a_lowered_limit() {
-    let d = tempfile::tempdir().unwrap();
+    let d = private_dir();
     let s = shelf("s");
     {
         let c = open(d.path(), 1000, None);
@@ -179,7 +190,7 @@ fn clear_empties_the_cache_and_leaves_what_it_did_not_make() {
 
 #[test]
 fn a_version_note_outlives_the_program_and_garbage_is_no_version() {
-    let d = tempfile::tempdir().unwrap();
+    let d = private_dir();
     let source = SourceId::local("s").unwrap().cache_key();
     let v1 = DataVersion::parse("\"v1\"").unwrap();
     open(d.path(), 1000, None).remember_version(source, &v1);
@@ -192,7 +203,7 @@ fn a_version_note_outlives_the_program_and_garbage_is_no_version() {
 
 #[test]
 fn a_stray_file_stops_nothing() {
-    let d = tempfile::tempdir().unwrap();
+    let d = private_dir();
     let s = shelf("s");
     open(d.path(), 1000, None)
         .put(s, id(2, 1, 1), &tile(b"kept"))
@@ -213,7 +224,7 @@ fn a_stray_file_stops_nothing() {
 #[test]
 fn the_cache_is_for_this_user_alone() {
     use std::os::unix::fs::PermissionsExt;
-    let d = tempfile::tempdir().unwrap();
+    let d = private_dir();
     let dir = d.path().join("cache");
     let c = open(&dir, 1000, None);
     let s = shelf("s");

@@ -10,6 +10,7 @@ use fs_types::coded::Coded;
 
 use super::disk::{io, path_of, shelves};
 use super::index::Inner;
+use super::private;
 use super::versions::VERSIONS;
 use super::{TileStore, lock};
 
@@ -21,7 +22,7 @@ impl TileStore {
                 break;
             };
             inner.remove(&key);
-            let _ = fs::remove_file(path_of(self.place.dir(), key));
+            self.discard(&path_of(self.place.dir(), key));
             inner.counters.evictions += 1;
         }
     }
@@ -29,9 +30,10 @@ impl TileStore {
     /// Removes every tile and version note.
     ///
     /// # Errors
-    /// `io`.
+    /// `cache-place`, `io`.
     pub fn clear(&self) -> Result<(), Coded<TileCode>> {
         let mut inner = lock(&self.inner);
+        private::open_to_us(self.place.dir(), self.place.dir())?;
         for (_, path) in shelves(self.place.dir()).map_err(io)? {
             if path.is_dir() {
                 fs::remove_dir_all(path).map_err(io)?;

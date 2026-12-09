@@ -10,7 +10,8 @@ use std::path::PathBuf;
 use fs_delivery::{CacheKey, DataVersion};
 use fs_tiles::{TileData, TileId};
 
-use super::disk::{make_dirs, path_of, read_tile, write_private};
+use super::disk::{path_of, write_private};
+use super::private;
 use super::shelf::{Shelf, hex};
 use super::{TileStore, key, lock};
 
@@ -31,7 +32,7 @@ impl TileStore {
             return;
         }
         known.insert(source, version.clone());
-        if make_dirs(&self.place.dir().join(VERSIONS)).is_ok() {
+        if private::make(self.place.dir(), &self.place.dir().join(VERSIONS)).is_ok() {
             // Without the note only an offline restart loses its tiles.
             let _ = write_private(
                 &self.tmp_counter,
@@ -46,6 +47,10 @@ impl TileStore {
         let mut known = lock(&self.versions);
         if let Some(version) = known.get(&source) {
             return Some(version.clone());
+        }
+        let notes = self.place.dir().join(VERSIONS);
+        if private::open_to_us(self.place.dir(), &notes) != Ok(true) {
+            return None;
         }
         let mut text = String::new();
         fs::File::open(self.note(source))
@@ -63,7 +68,7 @@ impl TileStore {
         let key = key(filed, id);
         let inner = lock(&self.inner);
         inner.map.get(&key)?;
-        read_tile(&path_of(self.place.dir(), key), &self.tiles)
+        self.kept(&path_of(self.place.dir(), key))
     }
 
     /// The source no longer has this tile.
@@ -71,7 +76,7 @@ impl TileStore {
         let key = key(filed, id);
         let mut inner = lock(&self.inner);
         if inner.remove(&key).is_some() {
-            let _ = fs::remove_file(path_of(self.place.dir(), key));
+            self.discard(&path_of(self.place.dir(), key));
         }
     }
 }

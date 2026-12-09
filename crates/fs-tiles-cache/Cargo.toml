@@ -25,6 +25,10 @@ toml = "0.9"
 fs-conformance = { version = "0.1.7", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 
+[target.'cfg(unix)'.dependencies]
+# The effective user, without `unsafe`: a cache folder of someone else is refused.
+rustix = { version = "1", features = ["process"] }
+
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
 fs-settings = { version = "0.5.0", registry = "freesynergy" }

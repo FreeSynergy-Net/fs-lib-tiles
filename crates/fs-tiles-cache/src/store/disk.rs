@@ -15,6 +15,7 @@ use fs_tiles::{TileCode, TileData, TileLimits};
 use fs_types::coded::Coded;
 
 use super::index::Key;
+use super::private;
 use super::shelf::Shelf;
 
 pub(super) const HEADER: usize = 8;
@@ -38,15 +39,6 @@ pub(super) fn path_of(dir: &Path, (filed, z, x, y): Key) -> PathBuf {
         .join(format!("{y}.{FILE_EXT}"))
 }
 
-/// Directories of the cache: this user's alone.
-pub(super) fn make_dirs(path: &Path) -> io::Result<()> {
-    let mut builder = fs::DirBuilder::new();
-    builder.recursive(true);
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.create(path)
-}
-
 /// The tile of an entry file, never reading more than a tile may be; `None` if gone or damaged.
 pub(super) fn read_tile(path: &Path, limits: &TileLimits) -> Option<TileData> {
     let most = HEADER as u64 + limits.tile_bytes().bytes();
@@ -61,9 +53,13 @@ pub(super) fn read_tile(path: &Path, limits: &TileLimits) -> Option<TileData> {
         .and_then(|tile| TileData::within(tile, limits).ok())
 }
 
-/// Entries below a directory: a stray file where a directory belongs holds nothing.
-fn entries(path: &Path) -> Vec<fs::DirEntry> {
-    fs::read_dir(path).map_or_else(|_| Vec::new(), |d| d.flatten().collect())
+/// Entries of a folder of the cache, checked before it is opened. A stray file where a folder belongs holds
+/// nothing.
+fn entries(root: &Path, path: &Path) -> Result<Vec<fs::DirEntry>, Coded<TileCode>> {
+    if fs::symlink_metadata(path).is_ok_and(|m| m.is_file()) || !private::open_to_us(root, path)? {
+        return Ok(Vec::new());
+    }
+    Ok(fs::read_dir(path).map_err(io)?.flatten().collect())
 }
 
 fn read_stored_at(path: &Path) -> Option<u64> {
@@ -91,8 +87,10 @@ pub(super) fn write_private(counter: &AtomicU64, path: &Path, parts: &[&[u8]]) -
 }
 
 fn write_new(path: &Path, parts: &[&[u8]]) -> io::Result<()> {
+    // Always a new file, so it has the rights given here.
+    let _ = fs::remove_file(path);
     let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
+    options.write(true).create_new(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     let mut file = options.open(path)?;
@@ -124,16 +122,16 @@ pub(super) fn shelves(dir: &Path) -> io::Result<Vec<(Shelf, PathBuf)>> {
 }
 
 /// Scans the cache directory; left-over temporary files and truncated entries are removed.
-pub(super) fn scan(dir: &Path) -> io::Result<Vec<Found>> {
+pub(super) fn scan(dir: &Path) -> Result<Vec<Found>, Coded<TileCode>> {
     let mut found = Vec::new();
-    for (filed, path) in shelves(dir)? {
-        for z in entries(&path) {
+    for (filed, path) in shelves(dir).map_err(io)? {
+        for z in entries(dir, &path)? {
             let Some(zv) = number::<u8>(&z) else { continue };
-            for x in entries(&z.path()) {
+            for x in entries(dir, &z.path())? {
                 let Some(xv) = number::<u32>(&x) else {
                     continue;
                 };
-                for file in entries(&x.path()) {
+                for file in entries(dir, &x.path())? {
                     found.extend(scan_file(&file, (filed, zv, xv)));
                 }
             }
@@ -155,6 +153,10 @@ fn scan_file(file: &fs::DirEntry, (filed, z, x): (Shelf, u8, u32)) -> Option<Fou
         .parse::<u32>()
         .ok()?;
     let metadata = file.metadata().ok()?;
+    // A link or anything else that is no file is not an entry.
+    if !metadata.is_file() {
+        return None;
+    }
     if metadata.len() < HEADER as u64 {
         let _ = fs::remove_file(&path);
         return None;

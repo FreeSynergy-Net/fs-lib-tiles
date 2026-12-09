@@ -2,12 +2,13 @@
 //!
 //! Pattern: Value object – an absolute directory, so it never depends on where a program was started.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use fs_tiles::TileCode;
 use fs_types::coded::Coded;
 
-/// Pattern: Value object – the directory of a cache; made for this user alone when the store opens.
+/// Pattern: Value object – the directory of a cache; made for this user alone when the store opens, and refused
+/// when it exists and others can reach it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CachePlace(PathBuf);
 
@@ -15,13 +16,14 @@ impl CachePlace {
     /// The directory `dir`.
     ///
     /// # Errors
-    /// `policy`: a relative path.
+    /// `cache-place`: a relative path, or one with `..`.
     pub fn new(dir: impl Into<PathBuf>) -> Result<Self, Coded<TileCode>> {
         let dir = dir.into();
-        if !dir.is_absolute() {
-            return Err(Coded::new(TileCode::Policy).with_text("limit", "cache-place"));
+        if !dir.is_absolute() || dir.components().any(|c| c == Component::ParentDir) {
+            return Err(Coded::new(TileCode::CachePlace));
         }
-        Ok(Self(dir))
+        // Without a trailing slash, which would walk through a link before it is looked at.
+        Ok(Self(dir.components().collect()))
     }
 
     pub(crate) fn dir(&self) -> &Path {

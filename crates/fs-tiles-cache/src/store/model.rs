@@ -35,7 +35,7 @@ proptest! {
     #[test]
     fn size_limit_and_order_of_use(ops in ops(), max in 20u64..300) {
         let d = tempfile::tempdir().unwrap();
-        let c = open(d.path(), max, None);
+        let c = open(&d.path().join("cache"), max, None);
         let s = Shelf::of(SourceId::local("s").unwrap().cache_key(), None);
         let at = |k: u8| id(3, u32::from(k), 0);
         let mut model: VecDeque<(u8, u64)> = VecDeque::new(); // oldest first

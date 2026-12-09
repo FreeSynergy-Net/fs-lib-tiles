@@ -32,6 +32,8 @@ pub enum TileCode {
     TooManyTiles,
     /// The terms of the source forbid this use.
     TermsForbid,
+    /// A cache folder that is relative, a link, someone else's or open to others.
+    CachePlace,
 }
 
 impl ErrorCode for TileCode {
@@ -50,6 +52,7 @@ impl ErrorCode for TileCode {
         Self::Cancelled,
         Self::TooManyTiles,
         Self::TermsForbid,
+        Self::CachePlace,
     ];
 
     fn as_str(self) -> &'static str {
@@ -66,6 +69,7 @@ impl ErrorCode for TileCode {
             Self::Cancelled => "cancelled",
             Self::TooManyTiles => "too-many-tiles",
             Self::TermsForbid => "terms-forbid",
+            Self::CachePlace => "cache-place",
         }
     }
 }
