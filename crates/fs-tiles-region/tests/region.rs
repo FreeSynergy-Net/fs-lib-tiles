@@ -212,6 +212,19 @@ async fn a_file_that_is_there_is_never_replaced() {
     assert_eq!((kept.as_slice(), files(dir.path())), (&b"mine"[..], 1));
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn the_package_is_its_owners_only() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    download(world(0, 1))
+        .download(&target(dir.path()), &mut all())
+        .await
+        .unwrap();
+    let package = std::fs::metadata(dir.path().join("r.pmtiles")).unwrap();
+    assert_eq!(package.permissions().mode() & 0o077, 0);
+}
+
 #[test]
 fn the_writer_takes_tiles_in_order_inside_its_area_and_within_the_limit() {
     let dir = tempfile::tempdir().unwrap();
