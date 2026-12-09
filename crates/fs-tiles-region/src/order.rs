@@ -24,7 +24,7 @@ impl RegionOrder {
         }
     }
 
-    /// With this credit instead of the source's.
+    /// With this credit for a source without one; a credit of the source always wins.
     #[must_use]
     pub fn with_attribution(mut self, attribution: Attribution) -> Self {
         self.attribution = Some(attribution);

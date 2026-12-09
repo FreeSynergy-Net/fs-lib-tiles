@@ -106,8 +106,12 @@ impl RegionDownload {
         self.source.refresh().await?;
         let coverage = plan::offered(self.order.coverage, self.source.info())?;
         let mut about = ArchiveAbout::new(self.order.name.clone(), coverage);
-        let credit = self.order.attribution.as_ref();
-        if let Some(credit) = credit.or_else(|| self.source.terms().attribution()) {
+        let credit = self
+            .source
+            .terms()
+            .attribution()
+            .or(self.order.attribution.as_ref());
+        if let Some(credit) = credit {
             about = about.with_attribution(credit.clone());
         }
         let mut writer = PmtilesWriter::create(target, about, self.limits.tiles())?;

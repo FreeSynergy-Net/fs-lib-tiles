@@ -212,6 +212,25 @@ async fn a_file_that_is_there_is_never_replaced() {
     assert_eq!((kept.as_slice(), files(dir.path())), (&b"mine"[..], 1));
 }
 
+#[tokio::test]
+async fn the_credit_of_the_source_wins_over_the_orders() {
+    let dir = tempfile::tempdir().unwrap();
+    let credit = Attribution::new("source credit").unwrap();
+    let allowed = terms(Permission::Allowed, Permission::Allowed).with_attribution(credit);
+    let source = Arc::new(full(allowed));
+    RegionDownload::new(source, order(world(0, 1)), limits(10))
+        .unwrap()
+        .download(&target(dir.path()), &mut all())
+        .await
+        .unwrap();
+    let written = pmtiles::AsyncPmTilesReader::new_with_path(dir.path().join("r.pmtiles")).await;
+    let metadata = written.unwrap().get_metadata().await.unwrap();
+    assert!(
+        metadata.contains(r#""attribution":"source credit""#),
+        "{metadata}"
+    );
+}
+
 #[cfg(unix)]
 #[tokio::test]
 async fn the_package_is_its_owners_only() {
