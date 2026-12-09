@@ -1,0 +1,15 @@
+# The shipped defaults of the tile cache. A source whose terms ask a longer keep time gets it.
+version = "0.1"
+
+[[setting]]
+owner = "fs.tiles"
+key = "fs.tiles.cache.size"
+group = "network"
+schema = { type = "integer", minimum = 0, maximum = 1099511627776, default = 1073741824 }
+
+# 0 = a tile stays fresh until it is pushed out.
+[[setting]]
+owner = "fs.tiles"
+key = "fs.tiles.cache.keep-seconds"
+group = "network"
+schema = { type = "integer", minimum = 0, maximum = 31536000, default = 604800 }

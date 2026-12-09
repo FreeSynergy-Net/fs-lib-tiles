@@ -1,108 +1,118 @@
 //! Read-through cache around any tile source.
 //!
-//! Pattern: Decorator — implements `TileSource` itself and wraps another one: hit -> cache,
-//! miss -> inner source, then store. A tile stays until a fetch replaced it, also when expired.
+//! Pattern: Decorator – a [`TileSource`] that wraps another one: hit -> cache, miss -> inner source, then store. A
+//! tile stays until a fetch replaced it, also when its keep time is over.
+
+#[cfg(test)]
+mod tests;
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use bytes::Bytes;
+use fs_delivery::{DataVersion, Reach, SourceId, Sourced, Terms, Use};
+use fs_interfaces::Capabilities;
+use fs_kernel_decision::Ruling;
+use fs_tiles::{SourceInfo, TileCode, TileData, TileId, TileSource};
+use fs_types::coded::Coded;
 
-use super::TileCache;
-use crate::error::{Error, Result};
-use crate::source::{MAX_TILE_BYTES, SourceInfo, TileSource};
-use crate::tile::Tile;
+use crate::TileStore;
+use crate::store::Shelf;
 
-/// A source that reads through a [`TileCache`].
-pub struct CachedSource<S> {
+/// Pattern: Decorator – read-through disk cache around any [`TileSource`]. Kit: `fs_tiles_cache::kit::check_decorator`
+/// (feature `conformance`).
+pub struct Cached<S: TileSource> {
     inner: S,
-    cache: Arc<TileCache>,
+    /// `None`: the terms of the source forbid caching.
+    store: Option<Arc<TileStore>>,
 }
 
-impl<S: TileSource> CachedSource<S> {
-    /// Wrap `inner`.
-    pub fn new(inner: S, cache: Arc<TileCache>) -> Self {
-        Self { inner, cache }
+impl<S: TileSource> Cached<S> {
+    /// Wraps `inner`. If its terms forbid caching, every tile comes from `inner` and `store` is never touched.
+    #[must_use]
+    pub fn new(inner: S, store: Arc<TileStore>) -> Self {
+        let allowed = matches!(inner.terms().allows(Use::Cache), Ruling::Yes(()));
+        Self {
+            inner,
+            store: allowed.then_some(store),
+        }
     }
 
-    /// The cache in use.
-    pub fn cache(&self) -> &TileCache {
-        &self.cache
-    }
-
-    /// The wrapped source.
-    pub fn inner(&self) -> &S {
-        &self.inner
-    }
-}
-
-impl<S: TileSource> CachedSource<S> {
-    /// The key of the data as far as known. Offline it is the last version seen, so what is cached
-    /// still answers; versions never mix.
-    fn key(&self) -> String {
-        let id = self.inner.cache_id();
+    /// Where the data as far as known is filed. Offline it is the last version seen, so what is cached still
+    /// answers; versions never mix.
+    fn shelf(&self, store: &TileStore) -> Shelf {
+        let source = self.inner.id().cache_key();
         let version = match self.inner.version() {
             Some(version) => {
-                self.cache.remember_version(&id, &version);
+                store.remember_version(source, &version);
                 Some(version)
             }
-            None => self.cache.known_version(&id),
+            None => store.known_version(source),
         };
-        match version {
-            Some(version) => format!("{id}#{version}"),
-            None => id,
+        Shelf::of(source, version.as_ref())
+    }
+
+    async fn through(
+        &self,
+        store: &TileStore,
+        id: TileId,
+    ) -> Result<Option<TileData>, Coded<TileCode>> {
+        // Offline this fails, and what is cached still answers below.
+        let _ = self.inner.refresh().await;
+        let filed = self.shelf(store);
+        let keep = store.limits().keep_for(self.inner.terms());
+        if let Some(tile) = store.fresh(filed, id, keep) {
+            return Ok(Some(tile));
         }
+        match self.inner.tile(id).await {
+            Ok(Some(tile)) => {
+                // Only under the version it was asked under: the archive may have changed while this read was on
+                // its way, and these bytes may be of either version. A failing cache write must not fail the read.
+                if self.shelf(store) == filed {
+                    let _ = store.put(filed, id, &tile);
+                }
+                Ok(Some(tile))
+            }
+            Ok(None) => {
+                store.forget(filed, id);
+                Ok(None)
+            }
+            Err(e) if e.code() == TileCode::TooLarge => Err(e),
+            // An old tile is better than none while the source is away.
+            Err(e) => store.stale(filed, id).map_or(Err(e), |tile| Ok(Some(tile))),
+        }
+    }
+}
+
+impl<S: TileSource> Sourced for Cached<S> {
+    fn id(&self) -> &SourceId {
+        self.inner.id()
+    }
+    fn terms(&self) -> &Terms {
+        self.inner.terms()
+    }
+    fn reach(&self) -> Reach {
+        self.inner.reach()
     }
 }
 
 #[async_trait]
-impl<S: TileSource> TileSource for CachedSource<S> {
-    fn id(&self) -> String {
-        self.inner.id()
-    }
-    async fn get_tile(&self, z: u8, x: u32, y: u32) -> Result<Option<Bytes>> {
-        Tile::new(z, x, y)?;
-        // Offline this fails, and what is cached still answers below.
-        let _ = self.inner.refresh().await;
-        let key = self.key();
-        if let Some(t) = self.cache.get(&key, z, x, y) {
-            return Ok(Some(t));
-        }
-        match self.inner.get_tile(z, x, y).await {
-            Ok(Some(t)) => {
-                // Only under the version it was asked under: the archive may have changed while this
-                // read was on its way, and these bytes may be of either version. A failing cache
-                // write must not fail the read.
-                if t.len() <= MAX_TILE_BYTES && self.key() == key {
-                    let _ = self.cache.put(&key, z, x, y, &t);
-                }
-                Ok(Some(t))
-            }
-            Ok(None) => {
-                self.cache.forget(&key, z, x, y);
-                Ok(None)
-            }
-            // An expired tile is better than none while the source is away.
-            Err(e) if matches!(e, Error::TileTooLarge { .. }) => Err(e),
-            Err(e) => self
-                .cache
-                .get_stale(&key, z, x, y)
-                .map_or(Err(e), |t| Ok(Some(t))),
+impl<S: TileSource> TileSource for Cached<S> {
+    async fn tile(&self, id: TileId) -> Result<Option<TileData>, Coded<TileCode>> {
+        match &self.store {
+            Some(store) => self.through(store, id).await,
+            None => self.inner.tile(id).await,
         }
     }
     fn info(&self) -> Option<SourceInfo> {
         self.inner.info()
     }
-    fn capabilities(&self) -> fs_interfaces::Capabilities {
-        self.inner.capabilities()
-    }
-    fn cache_id(&self) -> String {
-        self.inner.cache_id()
-    }
-    fn version(&self) -> Option<String> {
+    fn version(&self) -> Option<DataVersion> {
         self.inner.version()
     }
-    async fn refresh(&self) -> Result<()> {
+    async fn refresh(&self) -> Result<(), Coded<TileCode>> {
         self.inner.refresh().await
+    }
+    fn capabilities(&self) -> Capabilities {
+        self.inner.capabilities()
     }
 }

@@ -1,0 +1,39 @@
+[package]
+name = "fs-tiles-cache"
+description = "A disk cache around any tile source: size limit, least recently used out first, keep time, versions"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# The conformance kit of the caching Decorator (`fs_tiles_cache::kit`). Test equipment, never in `default`.
+conformance = ["dep:fs-conformance", "dep:futures-util", "fs-tiles/conformance"]
+
+[dependencies]
+fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0" }
+fs-types = { version = "0.1.7", registry = "freesynergy" }
+fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.6.3", registry = "freesynergy" }
+async-trait = "0.1"
+# The directory of a source and version: a server writes the version, so the name must not be forgeable.
+sha2 = "0.10"
+toml = "0.9"
+fs-conformance = { version = "0.1.7", registry = "freesynergy", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
+
+[dev-dependencies]
+# The shipped catalog is checked with the real reader of the settings declaration format.
+fs-settings = { version = "0.5.0", registry = "freesynergy" }
+fs-tiles-pmtiles = { version = "0.0.1", path = "../fs-tiles-pmtiles", features = ["testutil"] }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0", features = ["http"] }
+proptest = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[[test]]
+name = "conformance"
+required-features = ["conformance"]

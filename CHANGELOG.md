@@ -9,4 +9,8 @@
   (`fs.tiles.open.*`), guard and bounded unpacking under `TileLimits`; `pmtiles` 0.28.1 without zstd; only the very
   first read counts as the header (M0). Kit (feature `conformance`): `check_range_read`, `hostile`. Test equipment
   (feature `testutil`). Moved from fs-maps.
+- `fs-tiles-cache`: the Decorator `Cached` around any `TileSource` and its `TileStore` (`CachePlace`, `CacheLimits`
+  under `fs.tiles.cache.*`, `CacheStats`); a source whose terms forbid caching is neither read from nor written to
+  disk, and the keep time a source asks is honoured. Directories are named by SHA-256 of source and version, `clear`
+  removes only what the cache made. Kit (feature `conformance`): `check_decorator`. Moved from fs-maps.
 - A `TileChain` claims no login of its own. `DataVersion` is the one of `fs-delivery`.

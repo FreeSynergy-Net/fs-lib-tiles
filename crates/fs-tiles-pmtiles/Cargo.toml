@@ -16,7 +16,7 @@ conformance = ["testutil", "dep:fs-conformance", "dep:futures-util", "fs-deliver
 
 [dependencies]
 fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "031018af887e53b46b05bb1fafa439a31ebbe9d0", features = ["http"] }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0", features = ["http"] }
 fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 async-trait = "0.1"
