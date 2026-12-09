@@ -371,7 +371,7 @@ dependencies = [
 [[package]]
 name = "fs-delivery"
 version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=bc4b714490140accf8871d36f1ff72a514dfca49#bc4b714490140accf8871d36f1ff72a514dfca49"
+source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=031018af887e53b46b05bb1fafa439a31ebbe9d0#031018af887e53b46b05bb1fafa439a31ebbe9d0"
 dependencies = [
  "async-trait",
  "fs-conformance",

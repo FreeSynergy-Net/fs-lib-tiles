@@ -16,7 +16,7 @@ conformance = ["dep:fs-conformance", "dep:futures-util", "fs-delivery/conformanc
 [dependencies]
 # Until fs-lib-geo and fs-lib-delivery are tagged: the reviewed-pending heads of their pushed branches.
 fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "bc4b714490140accf8871d36f1ff72a514dfca49" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "031018af887e53b46b05bb1fafa439a31ebbe9d0" }
 fs-types = { version = "0.1.7", registry = "freesynergy" }
 # The provider rule (ADR 0045): `Capabilities`.
 fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
