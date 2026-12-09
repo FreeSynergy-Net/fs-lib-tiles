@@ -39,10 +39,21 @@ pub(super) fn path_of(dir: &Path, (filed, z, x, y): Key) -> PathBuf {
         .join(format!("{y}.{FILE_EXT}"))
 }
 
-/// The tile of an entry file, never reading more than a tile may be; `None` if gone or damaged.
+/// The longest entry file under `limits`.
+fn longest(limits: &TileLimits) -> u64 {
+    HEADER as u64 + limits.tile_bytes().bytes()
+}
+
+/// The tile of an entry file; `None` if gone, damaged or larger than a tile may be. The length is looked at before
+/// anything is read.
 pub(super) fn read_tile(path: &Path, limits: &TileLimits) -> Option<TileData> {
-    let most = HEADER as u64 + limits.tile_bytes().bytes();
+    let most = longest(limits);
+    let found = fs::symlink_metadata(path).ok()?;
+    if !found.is_file() || found.len() > most {
+        return None;
+    }
     let mut data = Vec::new();
+    // It may have grown since: still never more than one byte too many.
     fs::File::open(path)
         .ok()?
         .take(most + 1)
@@ -121,8 +132,9 @@ pub(super) fn shelves(dir: &Path) -> io::Result<Vec<(Shelf, PathBuf)>> {
         .collect())
 }
 
-/// Scans the cache directory; left-over temporary files and truncated entries are removed.
-pub(super) fn scan(dir: &Path) -> Result<Vec<Found>, Coded<TileCode>> {
+/// Scans the cache directory; left-over temporary files, truncated entries and entries too long for a tile of
+/// `limits` are removed.
+pub(super) fn scan(dir: &Path, limits: &TileLimits) -> Result<Vec<Found>, Coded<TileCode>> {
     let mut found = Vec::new();
     for (filed, path) in shelves(dir).map_err(io)? {
         for z in entries(dir, &path)? {
@@ -132,7 +144,7 @@ pub(super) fn scan(dir: &Path) -> Result<Vec<Found>, Coded<TileCode>> {
                     continue;
                 };
                 for file in entries(dir, &x.path())? {
-                    found.extend(scan_file(&file, (filed, zv, xv)));
+                    found.extend(scan_file(&file, (filed, zv, xv), longest(limits)));
                 }
             }
         }
@@ -140,7 +152,7 @@ pub(super) fn scan(dir: &Path) -> Result<Vec<Found>, Coded<TileCode>> {
     Ok(found)
 }
 
-fn scan_file(file: &fs::DirEntry, (filed, z, x): (Shelf, u8, u32)) -> Option<Found> {
+fn scan_file(file: &fs::DirEntry, (filed, z, x): (Shelf, u8, u32), most: u64) -> Option<Found> {
     let path = file.path();
     let name = file.file_name();
     let name = name.to_string_lossy();
@@ -157,7 +169,7 @@ fn scan_file(file: &fs::DirEntry, (filed, z, x): (Shelf, u8, u32)) -> Option<Fou
     if !metadata.is_file() {
         return None;
     }
-    if metadata.len() < HEADER as u64 {
+    if metadata.len() < HEADER as u64 || metadata.len() > most {
         let _ = fs::remove_file(&path);
         return None;
     }

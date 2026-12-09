@@ -95,7 +95,7 @@ fn switched(cache: Permission) -> (Switched, Cut) {
 
 fn store(dir: &std::path::Path) -> Arc<TileStore> {
     let place = CachePlace::new(dir.join("cache")).unwrap();
-    Arc::new(TileStore::open(place, CacheLimits::default()).unwrap())
+    Arc::new(TileStore::open(place, CacheLimits::default(), &TileLimits::default()).unwrap())
 }
 
 #[tokio::test]

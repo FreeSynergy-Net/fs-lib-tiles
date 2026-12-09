@@ -13,4 +13,7 @@
   under `fs.tiles.cache.*`, `CacheStats`); a source whose terms forbid caching is neither read from nor written to
   disk, and the keep time a source asks is honoured. Directories are named by SHA-256 of source and version, `clear`
   removes only what the cache made. Kit (feature `conformance`): `check_decorator`. Moved from fs-maps.
+- `fs-tiles-cache`: a copy answers for a source that failed or is past its time only where its terms allow offline use
+  too; a cache folder that is a link, someone else's or open to group or others is refused (`cache-place`);
+  `TileStore::open` takes the active `TileLimits`, and a file over its tile limit is removed unread.
 - A `TileChain` claims no login of its own. `DataVersion` is the one of `fs-delivery`.

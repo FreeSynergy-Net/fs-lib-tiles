@@ -6,7 +6,7 @@ use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 
-use fs_tiles::TileCode;
+use fs_tiles::{TileCode, TileLimits};
 
 use super::{id, open, shelf, tile};
 use crate::{CacheLimits, CachePlace, TileStore};
@@ -21,7 +21,7 @@ fn mode_of(path: &Path) -> u32 {
 
 fn refusal(dir: &Path) -> Option<TileCode> {
     let place = CachePlace::new(dir).unwrap();
-    TileStore::open(place, CacheLimits::default())
+    TileStore::open(place, CacheLimits::default(), &TileLimits::default())
         .err()
         .map(|e| e.code())
 }

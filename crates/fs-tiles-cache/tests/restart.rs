@@ -27,7 +27,7 @@ fn cached(url: &str, cache: &std::path::Path) -> Cached<Reopening<HttpRange>> {
     let range = HttpRange::new(address, &reach, terms, None);
     let source = Reopening::new(range, TileLimits::default(), OpenTiming::default());
     let place = CachePlace::new(cache).unwrap();
-    let store = TileStore::open(place, CacheLimits::default()).unwrap();
+    let store = TileStore::open(place, CacheLimits::default(), &TileLimits::default()).unwrap();
     Cached::new(source, Arc::new(store))
 }
 

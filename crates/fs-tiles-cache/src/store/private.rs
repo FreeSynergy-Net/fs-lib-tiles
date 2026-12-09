@@ -16,6 +16,8 @@ fn refused() -> Coded<TileCode> {
 }
 
 #[cfg(unix)]
+// The mask says what is meant: no bit for group or others.
+#[allow(clippy::verbose_bit_mask)]
 fn reached_by_this_user_alone(_: &Path, found: &fs::Metadata) -> bool {
     use std::os::unix::fs::MetadataExt;
     found.uid() == rustix::process::geteuid().as_raw() && found.mode() & 0o077 == 0

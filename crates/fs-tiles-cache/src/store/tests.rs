@@ -24,7 +24,12 @@ fn private_dir() -> tempfile::TempDir {
 
 pub(super) fn open(dir: &Path, max: u64, keep: Option<Duration>) -> TileStore {
     let limits = CacheLimits::new(ByteSize::new(max), keep);
-    TileStore::open(CachePlace::new(dir).unwrap(), limits).unwrap()
+    TileStore::open(
+        CachePlace::new(dir).unwrap(),
+        limits,
+        &TileLimits::default(),
+    )
+    .unwrap()
 }
 
 fn store(max: u64) -> (tempfile::TempDir, TileStore) {
@@ -246,4 +251,48 @@ fn the_cache_is_for_this_user_alone() {
 #[test]
 fn a_relative_place_is_refused() {
     assert!(CachePlace::new("cache").is_err());
+}
+
+/// The shipped limits with a tile of at most `tile_bytes`.
+fn tiles_of(tile_bytes: u64) -> TileLimits {
+    TileLimits::within_ceilings(TileLimitValues {
+        tile_bytes,
+        directory_bytes: 1,
+        directory_budget: 1,
+        in_flight: 1,
+        max_zoom: 22,
+    })
+    .unwrap()
+}
+
+#[test]
+fn a_file_over_the_active_limit_is_missing_and_removed() {
+    let d = private_dir();
+    let (s, at) = (shelf("s"), id(2, 1, 1));
+    let file = file_of(d.path(), s, 2, 1, 1);
+    let strict = |dir: &Path| {
+        let place = CachePlace::new(dir).unwrap();
+        TileStore::open(place, CacheLimits::default(), &tiles_of(4)).unwrap()
+    };
+    // Written under a looser profile: gone when the store opens under a stricter one.
+    open(d.path(), 1000, None)
+        .put(s, at, &tile(b"12345"))
+        .unwrap();
+    assert_eq!(strict(d.path()).stats().entries(), 0);
+    assert!(!file.exists());
+    // Changed on disk under an open store: a miss, fresh or stale, and gone.
+    let c = strict(d.path());
+    assert!(!c.put(s, at, &tile(b"12345")).unwrap());
+    for old in [false, true] {
+        assert!(c.put(s, at, &tile(b"1234")).unwrap());
+        std::fs::write(&file, [0_u8; 13]).unwrap();
+        let answer = if old {
+            c.stale(s, at)
+        } else {
+            c.fresh(s, at, None)
+        };
+        assert!(answer.is_none());
+        assert_eq!(c.stats().entries(), 0);
+        assert!(!file.exists());
+    }
 }

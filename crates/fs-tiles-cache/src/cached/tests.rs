@@ -114,7 +114,12 @@ fn id(x: u32) -> TileId {
 fn store(keep: Option<Duration>) -> (tempfile::TempDir, Arc<TileStore>) {
     let d = tempfile::tempdir().unwrap();
     let limits = CacheLimits::new(ByteSize::new(1000), keep);
-    let store = TileStore::open(CachePlace::new(d.path().join("cache")).unwrap(), limits).unwrap();
+    let store = TileStore::open(
+        CachePlace::new(d.path().join("cache")).unwrap(),
+        limits,
+        &TileLimits::default(),
+    )
+    .unwrap();
     (d, Arc::new(store))
 }
 

@@ -31,7 +31,7 @@ use index::{Inner, Key};
 pub(crate) use shelf::Shelf;
 
 /// Pattern: Repository – a size-limited cache of tiles on disk, shared by the sources that are wrapped with it.
-/// It keeps no tile larger than the shipped tile limit.
+/// It keeps and hands out no tile larger than the tile limit it was opened with.
 pub struct TileStore {
     place: CachePlace,
     limits: Mutex<CacheLimits>,
@@ -50,14 +50,19 @@ fn key(filed: Shelf, id: TileId) -> Key {
 }
 
 impl TileStore {
-    /// Opens and scans the cache directory, made if needed. What is over the limit goes at once, oldest first.
+    /// Opens and scans the cache directory, made if needed. What is over the size limit goes at once, oldest first; a
+    /// file larger than a tile of `tiles` may be goes too.
     ///
     /// # Errors
     /// `cache-place`: the directory, or one inside that the cache opens, is a link, belongs to another user or is
     /// open to group or others. `io`.
-    pub fn open(place: CachePlace, limits: CacheLimits) -> Result<Self, Coded<TileCode>> {
+    pub fn open(
+        place: CachePlace,
+        limits: CacheLimits,
+        tiles: &TileLimits,
+    ) -> Result<Self, Coded<TileCode>> {
         private::make(place.dir(), place.dir())?;
-        let mut found = scan(place.dir())?;
+        let mut found = scan(place.dir(), tiles)?;
         found.sort_by_key(|f| f.used);
         let mut inner = Inner::default();
         for f in found {
@@ -68,7 +73,7 @@ impl TileStore {
             limits: Mutex::new(limits),
             inner: Mutex::new(inner),
             versions: Mutex::new(HashMap::new()),
-            tiles: TileLimits::default(),
+            tiles: *tiles,
             tmp_counter: AtomicU64::new(0),
         };
         store.evict(&mut lock(&store.inner));

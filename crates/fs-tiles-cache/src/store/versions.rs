@@ -66,9 +66,15 @@ impl TileStore {
     /// A tile regardless of its age, for when its source is away.
     pub(crate) fn stale(&self, filed: Shelf, id: TileId) -> Option<TileData> {
         let key = key(filed, id);
-        let inner = lock(&self.inner);
+        let path = path_of(self.place.dir(), key);
+        let mut inner = lock(&self.inner);
         inner.map.get(&key)?;
-        self.kept(&path_of(self.place.dir(), key))
+        let tile = self.kept(&path);
+        if tile.is_none() {
+            inner.remove(&key);
+            self.discard(&path);
+        }
+        tile
     }
 
     /// The source no longer has this tile.
