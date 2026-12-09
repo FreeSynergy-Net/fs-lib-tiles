@@ -10,7 +10,7 @@ publish = ["freesynergy"]
 
 [features]
 # Loopback range server, crafted archives and a fixture writer. Test equipment, never in `default`.
-testutil = ["pmtiles/write", "tokio/net", "tokio/io-util"]
+testutil = ["tokio/net", "tokio/io-util"]
 # The conformance kit of `RangeRead` and the hostile archives every one of them runs. Test equipment too.
 conformance = ["testutil", "dep:fs-conformance", "dep:futures-util", "fs-delivery/conformance"]
 
@@ -22,7 +22,9 @@ fs-types = { version = "0.1.7", registry = "freesynergy" }
 async-trait = "0.1"
 bytes = "1"
 # The foreign reader stays behind this crate. No `zstd` (a C library), no `http-async`: bytes come through RangeRead.
-pmtiles = { version = "0.28.1", default-features = false, features = ["file-async-tokio", "brotli"] }
+pmtiles = { version = "0.28.1", default-features = false, features = ["file-async-tokio", "brotli", "write"] }
+# The metadata of an archive is JSON (a fact of the format).
+serde_json = "1"
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 brotli = "8"
 tokio = { version = "1", features = ["rt", "sync", "time"] }

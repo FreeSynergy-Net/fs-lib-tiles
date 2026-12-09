@@ -1,0 +1,8 @@
+# The shipped default of a region download. A profile may lower it; the ceiling is in the code.
+version = "0.1"
+
+[[setting]]
+owner = "fs.tiles"
+key = "fs.tiles.region.tiles"
+group = "network"
+schema = { type = "integer", minimum = 1, maximum = 5000000, default = 200000 }

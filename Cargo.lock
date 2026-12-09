@@ -730,6 +730,23 @@ dependencies = [
  "fs-types",
  "futures-util",
  "pmtiles",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+]
+
+[[package]]
+name = "fs-tiles-region"
+version = "0.0.1"
+dependencies = [
+ "fs-delivery",
+ "fs-geo",
+ "fs-kernel-decision",
+ "fs-settings",
+ "fs-tiles",
+ "fs-tiles-pmtiles",
+ "fs-types",
  "tempfile",
  "tokio",
  "toml 0.9.12+spec-1.1.0",

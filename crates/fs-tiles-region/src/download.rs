@@ -1,88 +1,137 @@
-//! Entry point of the region download.
+//! The download of one region.
 //!
-//! Pattern: Facade — validates the region, builds the plan and hands it to estimate/command.
+//! Pattern: Facade over Command + Observer – refuses at the start what the terms or the limits forbid, then runs.
 
-use std::path::Path;
 use std::sync::Arc;
 
-use super::command::DownloadCommand;
-use super::estimate::estimate;
-use super::observer::{FnObserver, ProgressObserver};
-use super::plan::TilePlan;
-use super::spec::{Estimate, Progress, RegionReport, RegionSpec};
-use crate::error::{Error, Result};
-use crate::source::TileSource;
-use crate::tile::MAX_ZOOM;
+use fs_delivery::Use;
+use fs_kernel_decision::Ruling;
+use fs_tiles::{ByteSize, TileCode, TileCount, TileSource};
+use fs_tiles_pmtiles::{ArchiveAbout, ArchivePath, ArchiveReport, PmtilesWriter};
+use fs_types::coded::Coded;
 
-/// Download a bbox + zoom range from a [`TileSource`] into a PMTiles package.
+use crate::estimate::{Estimate, SampleSize, estimate};
+use crate::observer::{Carry, Progress, ProgressObserver};
+use crate::{RegionLimits, RegionOrder, plan};
+
+/// Pattern: Value object – what a finished download brought.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RegionReport {
+    archive: ArchiveReport,
+    progress: Progress,
+}
+
+impl RegionReport {
+    /// Tiles in the package.
+    #[must_use]
+    pub fn written(&self) -> TileCount {
+        self.archive.tiles()
+    }
+
+    /// Tiles the source did not have.
+    #[must_use]
+    pub fn missing(&self) -> TileCount {
+        self.progress.missing()
+    }
+
+    /// Bytes of the tiles, unpacked.
+    #[must_use]
+    pub fn payload(&self) -> ByteSize {
+        self.progress.bytes()
+    }
+
+    /// Size of the package file.
+    #[must_use]
+    pub fn size(&self) -> ByteSize {
+        self.archive.size()
+    }
+}
+
+/// Pattern: Facade – an area of a [`TileSource`] into a PMTiles package.
 pub struct RegionDownload {
     source: Arc<dyn TileSource>,
-    spec: RegionSpec,
-    max_tiles: u64,
+    order: RegionOrder,
+    limits: RegionLimits,
 }
 
 impl RegionDownload {
-    /// Default safety limit: 200 000 tiles.
-    pub const DEFAULT_MAX_TILES: u64 = 200_000;
-
-    /// Validate the zoom range and set up a download.
-    pub fn new(source: Arc<dyn TileSource>, spec: RegionSpec) -> Result<Self> {
-        if spec.min_zoom > spec.max_zoom || spec.max_zoom > MAX_ZOOM {
-            return Err(Error::InvalidZoom {
-                min: spec.min_zoom,
-                max: spec.max_zoom,
-            });
+    /// Sets up the download; nothing is asked of the source yet.
+    ///
+    /// # Errors
+    /// `terms-forbid`: the source forbids loading ahead or offline use. `invalid-zoom`: past the zoom limit.
+    /// `too-many-tiles`: a larger area than the limit.
+    pub fn new(
+        source: Arc<dyn TileSource>,
+        order: RegionOrder,
+        limits: RegionLimits,
+    ) -> Result<Self, Coded<TileCode>> {
+        let may = |what| matches!(source.terms().allows(what), Ruling::Yes(()));
+        if !(may(Use::Prefetch) && may(Use::Offline)) {
+            return Err(Coded::new(TileCode::TermsForbid));
+        }
+        if order.coverage.zooms().max() > limits.tiles().max_zoom() {
+            return Err(Coded::new(TileCode::InvalidZoom));
+        }
+        if order.coverage.count() > limits.most() {
+            return Err(Coded::new(TileCode::TooManyTiles));
         }
         Ok(Self {
             source,
-            spec,
-            max_tiles: Self::DEFAULT_MAX_TILES,
+            order,
+            limits,
         })
     }
 
-    /// Change the tile limit.
-    #[must_use]
-    pub fn with_max_tiles(mut self, max: u64) -> Self {
-        self.max_tiles = max;
-        self
+    /// The tile count and a guess of the size, measuring at most `sample` tiles.
+    ///
+    /// # Errors
+    /// `empty`: the source has none of the ordered levels. Any failure of the source.
+    pub async fn estimate(&self, sample: SampleSize) -> Result<Estimate, Coded<TileCode>> {
+        let coverage = plan::offered(self.order.coverage, self.source.info())?;
+        estimate(self.source.as_ref(), coverage, sample).await
     }
 
-    fn plan(&self) -> Result<TilePlan> {
-        TilePlan::new(&self.spec, self.source.info(), self.max_tiles)
-    }
-
-    /// Tile count (exact) and size estimate, before downloading. Fetches at most `sample`
-    /// tiles (spread evenly over the region) to measure the average size; `sample = 0` skips
-    /// all requests and only counts.
-    pub async fn estimate(&self, sample: usize) -> Result<Estimate> {
-        estimate(self.source.as_ref(), &self.plan()?, sample).await
-    }
-
-    /// Download into `path` (a `.pmtiles` file). `progress` is called after every tile; return
-    /// `false` from it to cancel (the partial file is removed and `Error::Cancelled` returned).
-    /// The file is written to `<path>.part` and renamed on success.
+    /// Loads every tile into `target`, which appears only when all is there.
+    ///
+    /// # Errors
+    /// `cancelled`: the observer said stop. `empty`: the source had no tile. `io`: also when `target` exists. Any
+    /// failure of the source. In each case nothing stays.
     pub async fn download(
         &self,
-        path: impl AsRef<Path>,
-        progress: &mut dyn FnMut(Progress) -> bool,
-    ) -> Result<RegionReport> {
-        self.download_observed(path, &mut FnObserver(progress))
-            .await
-    }
-
-    /// Like [`RegionDownload::download`] with a [`ProgressObserver`] instead of a closure.
-    pub async fn download_observed(
-        &self,
-        path: impl AsRef<Path>,
+        target: &ArchivePath,
         observer: &mut dyn ProgressObserver,
-    ) -> Result<RegionReport> {
-        let plan = self.plan()?;
-        DownloadCommand {
-            source: self.source.as_ref(),
-            spec: &self.spec,
-            plan: &plan,
+    ) -> Result<RegionReport, Coded<TileCode>> {
+        // A lazy source tells its levels only once it is open.
+        self.source.refresh().await?;
+        let coverage = plan::offered(self.order.coverage, self.source.info())?;
+        let mut about = ArchiveAbout::new(self.order.name.clone(), coverage);
+        let credit = self.order.attribution.as_ref();
+        if let Some(credit) = credit.or_else(|| self.source.terms().attribution()) {
+            about = about.with_attribution(credit.clone());
         }
-        .run(path.as_ref(), observer)
-        .await
+        let mut writer = PmtilesWriter::create(target, about, self.limits.tiles())?;
+        let mut progress = Progress {
+            done: 0,
+            total: coverage.count().get(),
+            missing: 0,
+            bytes: 0,
+        };
+        for id in coverage.tiles() {
+            match self.source.tile(id).await? {
+                Some(tile) => {
+                    progress.bytes += tile.size().bytes();
+                    writer.add(id, &tile)?;
+                }
+                None => progress.missing += 1,
+            }
+            progress.done += 1;
+            if observer.progressed(&progress) == Carry::Stop {
+                return Err(Coded::new(TileCode::Cancelled));
+            }
+        }
+        Ok(RegionReport {
+            archive: writer.finish()?,
+            progress,
+        })
     }
 }

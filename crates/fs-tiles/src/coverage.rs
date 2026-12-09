@@ -63,6 +63,15 @@ impl Coverage {
             .flat_map(move |zoom| Curve::new(zoom, rects(&bounds, zoom)))
     }
 
+    /// Whether `id` is one of the tiles.
+    #[must_use]
+    pub fn contains(&self, id: TileId) -> bool {
+        (self.zooms.min..=self.zooms.max).contains(&id.zoom)
+            && rects(&self.bounds, id.zoom)
+                .iter()
+                .any(|r| (r.x.0..=r.x.1).contains(&id.x) && (r.y.0..=r.y.1).contains(&id.y))
+    }
+
     /// Whether the box touches `other`.
     #[must_use]
     pub fn overlaps(&self, other: &Bounds) -> bool {

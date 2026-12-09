@@ -34,6 +34,12 @@ pub enum TileCode {
     TermsForbid,
     /// A cache folder that is relative, a link, someone else's or open to others.
     CachePlace,
+    /// A tile written out of the order of the tile ids.
+    OutOfOrder,
+    /// A tile that is not of the area being written.
+    OutsideCoverage,
+    /// An archive without a single tile.
+    Empty,
 }
 
 impl ErrorCode for TileCode {
@@ -53,6 +59,9 @@ impl ErrorCode for TileCode {
         Self::TooManyTiles,
         Self::TermsForbid,
         Self::CachePlace,
+        Self::OutOfOrder,
+        Self::OutsideCoverage,
+        Self::Empty,
     ];
 
     fn as_str(self) -> &'static str {
@@ -70,6 +79,9 @@ impl ErrorCode for TileCode {
             Self::TooManyTiles => "too-many-tiles",
             Self::TermsForbid => "terms-forbid",
             Self::CachePlace => "cache-place",
+            Self::OutOfOrder => "out-of-order",
+            Self::OutsideCoverage => "outside-coverage",
+            Self::Empty => "empty",
         }
     }
 }

@@ -21,9 +21,11 @@ mod range;
 mod reopening;
 #[cfg(feature = "testutil")]
 pub mod testutil;
+mod writer;
 
 pub use archive::PmtilesArchive;
 pub use file::{ArchivePath, FileRange};
 pub use http::HttpRange;
 pub use range::RangeRead;
 pub use reopening::{OpenTiming, Reopening};
+pub use writer::{ArchiveAbout, ArchiveReport, PmtilesWriter, TileCompression};

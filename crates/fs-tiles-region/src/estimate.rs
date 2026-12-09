@@ -1,45 +1,92 @@
-//! Size estimation before a download.
+//! How large a package will be, before it is loaded.
 //!
-//! Pattern: Strategy consumer — a pure function over a plan and a `dyn TileSource`; counts
-//! exactly and samples a few tiles evenly spread over the region.
+//! Pattern: Strategy consumer – counts the tiles exactly and measures a few, spread evenly over the area.
 
-use super::plan::{TilePlan, coord_of};
-use super::spec::Estimate;
-use crate::error::Result;
-use crate::source::TileSource;
+use fs_tiles::{ByteSize, Coverage, TileCode, TileCount, TileSource, Zoom};
+use fs_types::coded::Coded;
 
-/// Exact tile count plus a size guess from at most `sample` fetched tiles (`0` = count only).
-pub(super) async fn estimate(
-    source: &dyn TileSource,
-    plan: &TilePlan,
-    sample: usize,
-) -> Result<Estimate> {
-    let tiles = plan.total();
-    let per_zoom = plan.counts().to_vec();
-    if sample == 0 || tiles == 0 {
-        return Ok(Estimate {
-            tiles,
-            tiles_per_zoom: per_zoom,
-            sampled: 0,
-            avg_tile_bytes: 0,
-            est_bytes: 0,
-        });
+/// Pattern: Value object – how many tiles to measure; none only counts, without a request.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SampleSize(u32);
+
+impl SampleSize {
+    /// Up to `tiles` tiles.
+    #[must_use]
+    pub const fn new(tiles: u32) -> Self {
+        Self(tiles)
     }
-    let ids = plan.sorted_ids()?;
-    let n = sample.min(ids.len());
-    let mut bytes = 0u64;
-    for i in 0..n {
-        let c = coord_of(ids[i * ids.len() / n])?;
-        if let Some(t) = source.get_tile(c.z(), c.x(), c.y()).await? {
-            bytes += t.len() as u64;
+
+    /// The number.
+    #[must_use]
+    pub const fn get(self) -> u32 {
+        self.0
+    }
+}
+
+/// Pattern: Value object – the count and the guess.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Estimate {
+    per_zoom: Vec<(Zoom, TileCount)>,
+    tiles: TileCount,
+    sampled: SampleSize,
+    average: ByteSize,
+}
+
+impl Estimate {
+    /// Tiles in all.
+    #[must_use]
+    pub fn tiles(&self) -> TileCount {
+        self.tiles
+    }
+
+    /// Tiles per level.
+    #[must_use]
+    pub fn per_zoom(&self) -> &[(Zoom, TileCount)] {
+        &self.per_zoom
+    }
+
+    /// Tiles that were measured.
+    #[must_use]
+    pub fn sampled(&self) -> SampleSize {
+        self.sampled
+    }
+
+    /// Average size of a measured tile; a missing one counts as nothing.
+    #[must_use]
+    pub fn average(&self) -> ByteSize {
+        self.average
+    }
+
+    /// Guess for all tiles, unpacked; the package is usually smaller.
+    #[must_use]
+    pub fn size(&self) -> ByteSize {
+        ByteSize::new(self.average.bytes().saturating_mul(self.tiles.get()))
+    }
+}
+
+pub(crate) async fn estimate(
+    source: &dyn TileSource,
+    coverage: Coverage,
+    sample: SampleSize,
+) -> Result<Estimate, Coded<TileCode>> {
+    let tiles = coverage.count();
+    let picks = u64::from(sample.get()).min(tiles.get());
+    let (mut taken, mut bytes) = (0_u64, 0_u64);
+    for (index, id) in (0_u64..).zip(coverage.tiles()) {
+        if taken == picks {
+            break;
+        }
+        if index == taken * tiles.get() / picks {
+            taken += 1;
+            if let Some(tile) = source.tile(id).await? {
+                bytes += tile.size().bytes();
+            }
         }
     }
-    let avg = bytes / n as u64;
     Ok(Estimate {
+        per_zoom: coverage.per_zoom(),
         tiles,
-        tiles_per_zoom: per_zoom,
-        sampled: n,
-        avg_tile_bytes: avg,
-        est_bytes: avg * tiles,
+        sampled: SampleSize::new(u32::try_from(picks).unwrap_or(u32::MAX)),
+        average: ByteSize::new(bytes.checked_div(picks).unwrap_or(0)),
     })
 }

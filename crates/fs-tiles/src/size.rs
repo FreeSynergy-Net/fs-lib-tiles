@@ -25,6 +25,12 @@ impl ByteSize {
 pub struct TileCount(pub(crate) u64);
 
 impl TileCount {
+    /// A number of `tiles`.
+    #[must_use]
+    pub const fn new(tiles: u64) -> Self {
+        Self(tiles)
+    }
+
     /// The number.
     #[must_use]
     pub const fn get(self) -> u64 {

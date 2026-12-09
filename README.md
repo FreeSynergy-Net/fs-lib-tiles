@@ -15,4 +15,5 @@ Not released yet.
 ## For developers
 
 - Crate `fs-tiles` (no I/O). Crate `fs-tiles-pmtiles` (PMTiles v3 archives from a file or over HTTP, with limits on
-  what an archive can make us read). Crate `fs-tiles-cache` (a disk cache around any source). Licence: MIT OR Apache-2.0.
+  what an archive can make us read). Crate `fs-tiles-cache` (a disk cache around any source).
+  Crate `fs-tiles-region` (an area of a source into one offline package). Licence: MIT OR Apache-2.0.
