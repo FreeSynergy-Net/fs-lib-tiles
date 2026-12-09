@@ -1,7 +1,9 @@
 //! Read-through cache around any tile source.
 //!
 //! Pattern: Decorator – a [`TileSource`] that wraps another one: hit -> cache, miss -> inner source, then store. A
-//! tile stays until a fetch replaced it, also when its keep time is over.
+//! tile stays until a fetch replaced it, also when its keep time is over. Keeping a copy to ask less often is
+//! `Use::Cache`; answering without the source (it failed, it cannot be reached, the copy is past its time) is
+//! `Use::Offline` as well.
 
 #[cfg(test)]
 mod tests;
@@ -24,16 +26,20 @@ pub struct Cached<S: TileSource> {
     inner: S,
     /// `None`: the terms of the source forbid caching.
     store: Option<Arc<TileStore>>,
+    /// The terms also allow a copy to answer when the source does not.
+    offline: bool,
 }
 
 impl<S: TileSource> Cached<S> {
     /// Wraps `inner`. If its terms forbid caching, every tile comes from `inner` and `store` is never touched.
     #[must_use]
     pub fn new(inner: S, store: Arc<TileStore>) -> Self {
-        let allowed = matches!(inner.terms().allows(Use::Cache), Ruling::Yes(()));
+        let may = |what| matches!(inner.terms().allows(what), Ruling::Yes(()));
+        let (cache, offline) = (may(Use::Cache), may(Use::Offline));
         Self {
             inner,
-            store: allowed.then_some(store),
+            store: cache.then_some(store),
+            offline,
         }
     }
 
@@ -56,11 +62,13 @@ impl<S: TileSource> Cached<S> {
         store: &TileStore,
         id: TileId,
     ) -> Result<Option<TileData>, Coded<TileCode>> {
-        // Offline this fails, and what is cached still answers below.
-        let _ = self.inner.refresh().await;
+        // Fails while the source cannot be reached; then a copy answers only where offline use is allowed.
+        let reached = self.inner.refresh().await.is_ok();
         let filed = self.shelf(store);
         let keep = store.limits().keep_for(self.inner.terms());
-        if let Some(tile) = store.fresh(filed, id, keep) {
+        if (reached || self.offline)
+            && let Some(tile) = store.fresh(filed, id, keep)
+        {
             return Ok(Some(tile));
         }
         match self.inner.tile(id).await {
@@ -76,7 +84,8 @@ impl<S: TileSource> Cached<S> {
                 store.forget(filed, id);
                 Ok(None)
             }
-            Err(e) if e.code() == TileCode::TooLarge => Err(e),
+            // A source that answers too much is not covered up, nor is any failure without offline use.
+            Err(e) if e.code() == TileCode::TooLarge || !self.offline => Err(e),
             // An old tile is better than none while the source is away.
             Err(e) => store.stale(filed, id).map_or(Err(e), |tile| Ok(Some(tile))),
         }

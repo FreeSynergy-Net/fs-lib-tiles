@@ -14,18 +14,26 @@ pub enum CacheKitCode {
     Source,
     /// A source that forbids caching was written to the store.
     Forbidden,
+    /// A copy answered for a source that is away although offline use is forbidden.
+    Offline,
 }
 
 impl ErrorCode for CacheKitCode {
     const PREFIX: &'static str = "tiles-cache-kit-error-";
 
-    const ALL: &'static [Self] = &[Self::Answers, Self::Source, Self::Forbidden];
+    const ALL: &'static [Self] = &[
+        Self::Answers,
+        Self::Source,
+        Self::Forbidden,
+        Self::Offline,
+    ];
 
     fn as_str(self) -> &'static str {
         match self {
             Self::Answers => "answers",
             Self::Source => "source",
             Self::Forbidden => "forbidden",
+            Self::Offline => "offline",
         }
     }
 }

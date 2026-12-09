@@ -73,6 +73,12 @@ impl TileSource for Fake {
             }
         }
     }
+    async fn refresh(&self) -> Result<(), Coded<TileCode>> {
+        match self.state.load(Ordering::SeqCst) {
+            AWAY => Err(Coded::new(TileCode::SourceUnavailable)),
+            _ => Ok(()),
+        }
+    }
     fn version(&self) -> Option<DataVersion> {
         self.version
             .lock()
@@ -85,6 +91,14 @@ fn allowed() -> Terms {
     Terms::new(
         Permission::Allowed,
         Permission::Forbidden,
+        Permission::Forbidden,
+    )
+}
+
+fn offline() -> Terms {
+    Terms::new(
+        Permission::Allowed,
+        Permission::Allowed,
         Permission::Forbidden,
     )
 }
@@ -154,7 +168,7 @@ async fn terms_that_forbid_caching_leave_the_store_untouched() {
 #[tokio::test]
 async fn an_old_tile_stays_until_a_fetch_replaced_it() {
     let (_d, c) = store(Some(Duration::from_secs(100)));
-    let fake = Fake::new(allowed(), None);
+    let fake = Fake::new(offline(), None);
     long_ago(&c, &fake);
     let state = fake.state.clone();
     state.store(AWAY, Ordering::SeqCst);
@@ -210,4 +224,19 @@ async fn a_read_under_way_when_the_archive_changes_is_not_kept_for_the_new_versi
     assert_eq!(c.stats().entries(), 1);
     assert_eq!(read(&cached, 1).await, b"v2 bytes");
     assert_eq!(c.stats().hits(), 1);
+}
+
+#[tokio::test]
+async fn without_offline_use_no_copy_answers_for_a_source_that_does_not() {
+    // Past its time, and (no keep time) still fresh: neither stands in for a source that is away.
+    for keep in [Some(Duration::from_secs(100)), None] {
+        let (_d, c) = store(keep);
+        let fake = Fake::new(allowed(), None);
+        long_ago(&c, &fake);
+        fake.state.store(AWAY, Ordering::SeqCst);
+        let cached = Cached::new(fake, c.clone());
+        let e = cached.tile(id(1)).await.unwrap_err();
+        assert_eq!(e.code(), TileCode::SourceUnavailable);
+        assert_eq!(c.stats().entries(), 1);
+    }
 }

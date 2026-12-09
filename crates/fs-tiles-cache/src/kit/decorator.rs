@@ -13,6 +13,13 @@ use futures_util::future::{FutureExt, LocalBoxFuture};
 use super::CacheKitCode;
 use crate::TileStore;
 
+/// Pattern: Strategy (port) – makes the source behind the cache unreachable, as a network failure would: from then
+/// on its `refresh` and `tile` fail.
+pub trait Outage {
+    /// The source is away from now on.
+    fn begin(&self);
+}
+
 /// What the suite runs on.
 pub struct DecoratorFixture<'a> {
     /// The source alone.
@@ -25,18 +32,22 @@ pub struct DecoratorFixture<'a> {
     pub store: &'a TileStore,
     /// Entries of the store before the run.
     pub before: u64,
+    /// Cuts off the source behind `cached`; used by the last rule only.
+    pub outage: &'a dyn Outage,
 }
 
 /// The suite of a caching Decorator.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DecoratorSuite;
 
-/// Runs [`DecoratorSuite`]: `cached` is `inner` behind a cache on `store`.
+/// Runs [`DecoratorSuite`]: `cached` is `inner` behind a cache on `store`; `outage` cuts off the source behind
+/// `cached`.
 pub async fn check_decorator(
     inner: &dyn TileSource,
     cached: &dyn TileSource,
     case: &Fixture,
     store: &TileStore,
+    outage: &dyn Outage,
 ) -> Report {
     let mut fixture = DecoratorFixture {
         inner,
@@ -44,6 +55,7 @@ pub async fn check_decorator(
         case: case.clone(),
         store,
         before: store.stats().entries(),
+        outage,
     };
     run(&DecoratorSuite, &mut fixture, &Options::default()).await
 }
@@ -88,6 +100,26 @@ fn forbidden<'f>(f: &'f DecoratorFixture<'_>) -> LocalBoxFuture<'f, bool> {
     .boxed_local()
 }
 
+/// Terms without offline use: once the source is away, no copy stands in for it.
+fn needs_offline<'f>(f: &'f DecoratorFixture<'_>) -> LocalBoxFuture<'f, bool> {
+    async {
+        if matches!(f.inner.terms().allows(Use::Offline), Ruling::Yes(())) {
+            return true;
+        }
+        for (id, _) in &f.case.present {
+            let _ = f.cached.tile(*id).await;
+        }
+        f.outage.begin();
+        for (id, _) in &f.case.present {
+            if f.cached.tile(*id).await.is_ok() {
+                return false;
+            }
+        }
+        true
+    }
+    .boxed_local()
+}
+
 type Holds = for<'f, 'a> fn(&'f DecoratorFixture<'a>) -> LocalBoxFuture<'f, bool>;
 
 /// One promise.
@@ -114,13 +146,19 @@ impl<'a> Suite<DecoratorFixture<'a>> for DecoratorSuite {
     }
 
     fn rules(&self) -> Vec<Box<dyn Rule<DecoratorFixture<'a>>>> {
-        let table: [(&'static str, CacheKitCode, Holds); 3] = [
+        let table: [(&'static str, CacheKitCode, Holds); 4] = [
             ("cache.same-answers", CacheKitCode::Answers, answers),
             ("cache.same-source", CacheKitCode::Source, same_source),
             (
                 "cache.forbidden-is-not-written",
                 CacheKitCode::Forbidden,
                 forbidden,
+            ),
+            // Last: it leaves the source cut off.
+            (
+                "cache.stale-needs-offline",
+                CacheKitCode::Offline,
+                needs_offline,
             ),
         ];
         table

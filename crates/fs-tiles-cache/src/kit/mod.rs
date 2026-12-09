@@ -7,4 +7,4 @@ mod code;
 mod decorator;
 
 pub use code::CacheKitCode;
-pub use decorator::{DecoratorFixture, DecoratorSuite, check_decorator};
+pub use decorator::{DecoratorFixture, DecoratorSuite, Outage, check_decorator};
