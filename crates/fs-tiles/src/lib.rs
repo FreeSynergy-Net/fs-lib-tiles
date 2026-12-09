@@ -25,7 +25,9 @@ mod zoom;
 pub use chain::TileChain;
 pub use code::TileCode;
 pub use coverage::Coverage;
-pub use data::{DataVersion, SourceInfo, TileData};
+pub use data::{SourceInfo, TileData};
+/// The version of the data behind a source: the one of the shared base.
+pub use fs_delivery::DataVersion;
 pub use id::TileId;
 pub use limits::{TileLimitValues, TileLimits};
 pub use memory::MemoryTiles;

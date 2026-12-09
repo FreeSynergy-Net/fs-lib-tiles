@@ -72,22 +72,3 @@ impl SourceInfo {
         self.bounds
     }
 }
-
-/// Pattern: Value object – the version of the data behind a source (`ETag` or `Last-Modified`), opaque.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct DataVersion(String);
-
-impl DataVersion {
-    /// The version `text`; `None` for an empty one or one with control characters.
-    #[must_use]
-    pub fn new(text: &str) -> Option<Self> {
-        let usable = !text.is_empty() && !text.chars().any(char::is_control);
-        usable.then(|| Self(text.to_owned()))
-    }
-}
-
-impl fmt::Display for DataVersion {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
-}

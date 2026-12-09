@@ -53,11 +53,13 @@ pub(super) fn terms(links: &[Arc<dyn TileSource>]) -> Terms {
     {
         terms = terms.with_rate(rate);
     }
-    if links
+    // The first link that asks for one. The chain sends no request of its own: each link keeps its own key.
+    if let Some(login) = links
         .iter()
-        .any(|l| l.terms().login() == LoginNeed::Required)
+        .map(|l| l.terms().login())
+        .find(|login| matches!(login, LoginNeed::Required(_)))
     {
-        terms = terms.with_login(LoginNeed::Required);
+        terms = terms.with_login(login.clone());
     }
     terms
 }
