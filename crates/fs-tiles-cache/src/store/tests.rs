@@ -16,6 +16,7 @@ use crate::{CacheLimits, CachePlace, TileStore};
 
 /// A temporary folder of this user alone, as a cache wants it.
 fn private_dir() -> tempfile::TempDir {
+    #[cfg_attr(not(unix), allow(unused_mut))] // only Unix sets rights on it
     let mut builder = tempfile::Builder::new();
     #[cfg(unix)]
     builder.permissions(std::os::unix::fs::PermissionsExt::from_mode(0o700));
