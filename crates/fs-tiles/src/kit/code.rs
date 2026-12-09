@@ -28,6 +28,8 @@ pub enum TilesKitCode {
     Refused,
     /// A failure hid a tile, or was lost.
     Failure,
+    /// A chain claimed a login of its own, or lost the tile of a link that has one.
+    Login,
 }
 
 impl ErrorCode for TilesKitCode {
@@ -44,6 +46,7 @@ impl ErrorCode for TilesKitCode {
         Self::FirstWins,
         Self::Refused,
         Self::Failure,
+        Self::Login,
     ];
 
     fn as_str(self) -> &'static str {
@@ -58,6 +61,7 @@ impl ErrorCode for TilesKitCode {
             Self::FirstWins => "first-wins",
             Self::Refused => "refused",
             Self::Failure => "failure",
+            Self::Login => "login",
         }
     }
 }

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use fs_delivery::{Permission, SourceId, Sourced, Terms, Use};
+use fs_delivery::{LoginNeed, Permission, SecretPlacement, SourceId, Sourced, Terms, Use};
 use fs_kernel_decision::Ruling;
 use fs_tiles::{
     MemoryTiles, NoTiles, TileChain, TileCode, TileData, TileId, TileLimitValues, TileLimits,
@@ -57,6 +57,16 @@ fn a_chain_allows_only_what_every_link_allows_and_is_never_cached_whole() {
     for refused in [Use::Prefetch, Use::Cache] {
         assert!(matches!(chain.terms().allows(refused), Ruling::No(_)));
     }
+}
+
+#[tokio::test]
+async fn a_chain_never_claims_the_login_of_a_link() {
+    let terms = Terms::default().with_login(LoginNeed::Required(SecretPlacement::Bearer));
+    let mut locked = memory("locked", terms);
+    locked.insert(id(0, 0), data("L"));
+    let chain = TileChain::new(vec![Arc::new(locked)]);
+    assert_eq!(*chain.terms().login(), LoginNeed::Anonymous);
+    assert_eq!(chain.tile(id(0, 0)).await.unwrap(), Some(data("L")));
 }
 
 #[tokio::test]

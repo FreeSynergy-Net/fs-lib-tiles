@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use fs_delivery::{Attribution, LoginNeed, Permission, SourceId, Terms, Use};
+use fs_delivery::{Attribution, Permission, SourceId, Terms, Use};
 use fs_kernel_decision::Ruling;
 
 use crate::TileSource;
@@ -20,7 +20,8 @@ pub(super) fn id(links: &[Arc<dyn TileSource>]) -> SourceId {
 }
 
 /// A use is allowed when every link allows it; every credit is kept, the slowest rate wins. Never cache a chain as
-/// a whole: its key is made of the shown ids, so a cache goes around the single link.
+/// a whole: its key is made of the shown ids, so a cache goes around the single link. No login: a chain sends no
+/// request of its own, and each link asks its own key under its own id.
 pub(super) fn terms(links: &[Arc<dyn TileSource>]) -> Terms {
     if links.is_empty() {
         return Terms::default();
@@ -52,14 +53,6 @@ pub(super) fn terms(links: &[Arc<dyn TileSource>]) -> Terms {
         .max_by_key(fs_delivery::Rate::pause)
     {
         terms = terms.with_rate(rate);
-    }
-    // The first link that asks for one. The chain sends no request of its own: each link keeps its own key.
-    if let Some(login) = links
-        .iter()
-        .map(|l| l.terms().login())
-        .find(|login| matches!(login, LoginNeed::Required(_)))
-    {
-        terms = terms.with_login(login.clone());
     }
     terms
 }

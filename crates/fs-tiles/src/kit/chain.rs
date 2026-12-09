@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use fs_conformance::{Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run};
-use fs_delivery::{Reach, SourceId, Sourced, Terms};
+use fs_delivery::{LoginNeed, Reach, SecretPlacement, SourceId, Sourced, Terms};
 use fs_types::coded::Coded;
 use futures_util::future::{BoxFuture, FutureExt};
 
@@ -43,10 +43,14 @@ struct Probe {
 
 impl Probe {
     fn new(answer: Result<Option<&str>, TileCode>) -> Arc<Self> {
+        Self::with_terms(answer, Terms::default())
+    }
+
+    fn with_terms(answer: Result<Option<&str>, TileCode>, terms: Terms) -> Arc<Self> {
         let limits = TileLimits::default();
         Arc::new(Self {
             id: SourceId::local("probe").expect("`probe` is a local name"),
-            terms: Terms::default(),
+            terms,
             answer: answer.map(|t| t.and_then(|t| TileData::within(t, &limits).ok())),
             asked: AtomicUsize::new(0),
         })
@@ -127,6 +131,18 @@ fn failure_only_when_nobody(make: MakeChain) -> BoxFuture<'static, bool> {
     .boxed()
 }
 
+/// A link keeps its login to itself: the chain claims none and still serves the link's tile.
+fn claims_no_login(make: MakeChain) -> BoxFuture<'static, bool> {
+    async move {
+        let terms = Terms::default().with_login(LoginNeed::Required(SecretPlacement::Bearer));
+        let locked = Probe::with_terms(Ok(Some("a")), terms);
+        let whole = make(vec![Arc::clone(&locked) as Arc<dyn TileSource>]);
+        *whole.terms().login() == LoginNeed::Anonymous
+            && ask(make, &[&locked]).await == Ok(Some(b"a".to_vec()))
+    }
+    .boxed()
+}
+
 type Holds = fn(MakeChain) -> BoxFuture<'static, bool>;
 
 /// One promise.
@@ -153,13 +169,18 @@ impl Suite<ChainFixture> for ChainSuite {
     }
 
     fn rules(&self) -> Vec<Box<dyn Rule<ChainFixture>>> {
-        let table: [(&'static str, TilesKitCode, Holds); 3] = [
+        let table: [(&'static str, TilesKitCode, Holds); 4] = [
             ("chain.first-wins", TilesKitCode::FirstWins, first_wins),
             ("chain.refused-stops", TilesKitCode::Refused, refused_stops),
             (
                 "chain.failure-only-when-nobody",
                 TilesKitCode::Failure,
                 failure_only_when_nobody,
+            ),
+            (
+                "chain.claims-no-login",
+                TilesKitCode::Login,
+                claims_no_login,
             ),
         ];
         table

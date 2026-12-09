@@ -219,14 +219,42 @@ fn first_only(mut links: Vec<Arc<dyn TileSource>>) -> Arc<dyn TileSource> {
     chain(links)
 }
 
+/// A chain that claims the login of its links as its own.
+struct Claiming(Arc<dyn TileSource>, Terms);
+
+impl Sourced for Claiming {
+    fn id(&self) -> &SourceId {
+        self.0.id()
+    }
+    fn terms(&self) -> &Terms {
+        &self.1
+    }
+    fn reach(&self) -> Reach {
+        self.0.reach()
+    }
+}
+
+#[async_trait]
+impl TileSource for Claiming {
+    async fn tile(&self, id: TileId) -> Result<Option<TileData>, Coded<TileCode>> {
+        self.0.tile(id).await
+    }
+}
+
+fn claiming(links: Vec<Arc<dyn TileSource>>) -> Arc<dyn TileSource> {
+    let login = links[0].terms().login().clone();
+    Arc::new(Claiming(chain(links), Terms::default().with_login(login)))
+}
+
 #[tokio::test]
 async fn every_chain_rule_can_fail() {
-    let spoils: [ChainSpoil; 3] = [
+    let spoils: [ChainSpoil; 4] = [
         ("chain.first-wins", |f| f.make = backwards as MakeChain),
         ("chain.refused-stops", |f| f.make = backwards as MakeChain),
         ("chain.failure-only-when-nobody", |f| {
             f.make = first_only as MakeChain;
         }),
+        ("chain.claims-no-login", |f| f.make = claiming as MakeChain),
     ];
     let mutants: Vec<Box<dyn Mutant<ChainFixture>>> = spoils
         .into_iter()
