@@ -8,9 +8,14 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use fs_delivery::kit::{ChainSubject, Spec, check_chain, check_dimension};
-use fs_delivery::{Reach, SourceId, Sourced, Terms};
+use fs_delivery::{
+    EndpointTemplate, Reach, RemoteRules, SourceId, SourceKindName, SourceRecord, Sourced, Status,
+    Terms,
+};
 use fs_geo::Bounds;
+use fs_kernel_license::LicenseName;
 use fs_kernel_types::coded::Coded;
+use fs_kernel_types::{BasicValue, ObjectName, Text, TextObject, Translated};
 use fs_kernel_types_conformance::Report;
 
 use crate::record::supplied_record;
@@ -43,6 +48,32 @@ impl TileSource for Described {
     }
 }
 
+/// The record behind a described source: the host-supplied one (terms and reach of the source, so the record agrees),
+/// or, for a source that is not verified yet, a draft of a catalogued record that nobody has checked.
+fn record_in(source: &Described, status: Status) -> SourceRecord {
+    if status != Status::Unverified {
+        return supplied_record(&source.terms, source.reach, status);
+    }
+    let fixed = |what: &str| -> ! { unreachable!("a constant of the kit is valid: {what}") };
+    let name = TextObject::new(
+        ObjectName::parse("source.kit-draft").unwrap_or_else(|_| fixed("name")),
+        Translated::plain(Text::parse("Draft").unwrap_or_else(|_| fixed("text"))),
+    );
+    let endpoint = EndpointTemplate::parse(
+        "https://kit-draft.invalid/{z}/{x}/{y}",
+        &RemoteRules::default(),
+    )
+    .unwrap_or_else(|_| fixed("endpoint"));
+    SourceRecord::draft(
+        SourceKindName::parse("tile").unwrap_or_else(|_| fixed("kind")),
+        name,
+        endpoint,
+        source.terms.clone(),
+        LicenseName::parse("CC-BY-4.0").unwrap_or_else(|_| fixed("licence")),
+    )
+    .with_reach(source.reach)
+}
+
 /// Pattern: Abstract Factory – makes tile links of exactly the spec the chain kit asks for.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TileChainSubject;
@@ -57,7 +88,7 @@ impl ChainSubject for TileChainSubject {
             terms: spec.terms,
             reach: spec.reach,
         };
-        let record = supplied_record(source.terms.attribution(), spec.status);
+        let record = record_in(&source, spec.status);
         Arc::new(TileLink::described(
             Arc::new(source),
             record,

@@ -2,6 +2,11 @@
 
 ## 0.0.1 (not released)
 
+- RH-2 b (branch `unreviewed/rh2-tiles-b`, delivery `unreviewed/rh1-chain-c`): a host-supplied link
+  (`TileChain::new`, `TileLink::host_supplied`) is made with `SourceRecord::host_supplied`: no licence (`NotStated`),
+  no check, never shown as verified; the invented `CC0-1.0`, the check date and the research page are gone.
+  `TileLink::new` returns a `Result` and refuses a source whose terms or reach differ from its record's (the record is
+  the one truth). Kit: `check_tile_link` (`tile-link.record-is-the-truth`, `tile-link.host-supplied-claims-nothing`).
 - RH-2 (branch `unreviewed/rh2-tiles`, delivery on a git source): `TileChain` is an adapter over
   `fs_delivery::SourceChain` (scope, terms, reach and status questions before any ask; `TileChain::answer` names the
   answering source and says whether it was a fallback). `TileChain::new` is deprecated for one release (links are

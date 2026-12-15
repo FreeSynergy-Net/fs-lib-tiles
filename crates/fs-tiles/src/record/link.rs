@@ -9,10 +9,12 @@ use fs_delivery::{
     Reach, Recorded, Scope, SourceId, SourceKindName, SourceRecord, Sourced, Status, Terms,
 };
 
+use fs_kernel_types::coded::Coded;
+
 use super::TileSourceRecord;
 use super::supplied::supplied_record;
 use super::tile_record::scope_of;
-use crate::TileSource;
+use crate::{TileCode, TileSource};
 
 /// Pattern: Adapter – a tile source with the record and scope a chain asks about. Its id, terms and reach are the
 /// source's own, so the credit of the answering link stays.
@@ -26,27 +28,36 @@ pub struct TileLink {
 
 impl TileLink {
     /// `source`, as the catalog describes it in `record`: the chain asks it only where the record's scope covers.
-    #[must_use]
-    pub fn new(source: Arc<dyn TileSource>, record: &TileSourceRecord) -> Self {
-        Self {
+    /// The record is the one truth of the link: a source whose terms or reach differ from the record's is refused, so
+    /// the credit and the privacy switch never read two answers.
+    ///
+    /// # Errors
+    /// `policy`: the source says other terms or another reach than the record.
+    pub fn new(
+        source: Arc<dyn TileSource>,
+        record: &TileSourceRecord,
+    ) -> Result<Self, Coded<TileCode>> {
+        if source.terms() != record.terms() || source.reach() != record.reach() {
+            return Err(Coded::new(TileCode::Policy).with_text("limit", "link-terms"));
+        }
+        Ok(Self {
             chain_id: source.id().clone(),
             kind: tile_kind(),
             base: record.base().clone(),
             scope: scope_of(&record.area()),
             source,
-        }
+        })
     }
 
     /// A source the host made itself and holds in process, with no catalog entry: it covers everything and is
-    /// enabled. Its record claims no more than the source's own credit; the licence field is `CC0-1.0` only because a
-    /// record without a credit cannot be enabled otherwise (card in CHECKLIST.md: a host-supplied flavour of the
-    /// record in `fs-delivery`).
+    /// enabled. Its record is `SourceRecord::host_supplied` made from the source's own terms and reach: no licence, no
+    /// check, never shown as verified, and the record agrees with the source by construction.
     #[must_use]
     pub fn host_supplied(source: Arc<dyn TileSource>) -> Self {
         Self {
             chain_id: source.id().clone(),
             kind: tile_kind(),
-            base: supplied_record(source.terms().attribution(), Status::Enabled),
+            base: supplied_record(source.terms(), source.reach(), Status::Enabled),
             scope: Scope::everything(),
             source,
         }

@@ -44,7 +44,7 @@ fn world() -> Bounds {
     .unwrap()
 }
 
-fn base(offline: Permission) -> SourceRecord {
+pub(super) fn base(offline: Permission) -> SourceRecord {
     let name = TextObject::new(
         ObjectName::parse("source.example-tiles").unwrap(),
         Translated::plain(Text::parse("Example tiles").unwrap()),
@@ -64,6 +64,7 @@ fn base(offline: Permission) -> SourceRecord {
         terms,
         LicenseName::parse("CC-BY-4.0").unwrap(),
     )
+    .with_reach(fs_delivery::Reach::Device)
     .verified(
         fs_delivery::Checked::new(
             Date::parse("2026-12-01").unwrap(),
@@ -77,7 +78,7 @@ fn base(offline: Permission) -> SourceRecord {
     record
 }
 
-fn good(kind: TileKind) -> TileSourceRecord {
+pub(super) fn good(kind: TileKind) -> TileSourceRecord {
     let area = Coverage::new(&world(), ZoomRange::new(zoom(2), zoom(8)).unwrap());
     let set = (kind == TileKind::Wmts).then(|| MatrixSet::parse("WEBMERCATOR").unwrap());
     TileSourceRecord::new(

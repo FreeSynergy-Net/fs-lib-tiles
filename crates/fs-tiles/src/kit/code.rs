@@ -42,6 +42,8 @@ pub enum TilesKitCode {
     Offline,
     /// A viewer hid, dropped or invented the credit of a source it used.
     Credits,
+    /// A link whose record is not the truth of its terms and reach, or that claims what it was not given.
+    Link,
 }
 
 impl ErrorCode for TilesKitCode {
@@ -65,6 +67,7 @@ impl ErrorCode for TilesKitCode {
         Self::Scope,
         Self::Offline,
         Self::Credits,
+        Self::Link,
     ];
 
     fn as_str(self) -> &'static str {
@@ -86,6 +89,7 @@ impl ErrorCode for TilesKitCode {
             Self::Scope => "scope",
             Self::Offline => "offline",
             Self::Credits => "credits",
+            Self::Link => "link",
         }
     }
 }

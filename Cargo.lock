@@ -586,7 +586,7 @@ dependencies = [
 [[package]]
 name = "fs-delivery"
 version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=118810844e01cffdccd517bd15d29f9761ad7bfb#118810844e01cffdccd517bd15d29f9761ad7bfb"
+source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=a4484865ba2667facdcaeb7a400f65dc7d565438#a4484865ba2667facdcaeb7a400f65dc7d565438"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
