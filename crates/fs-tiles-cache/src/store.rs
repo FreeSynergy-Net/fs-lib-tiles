@@ -22,8 +22,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use fs_delivery::{CacheKey, DataVersion};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{ByteSize, TileCode, TileData, TileId, TileLimits};
-use fs_types::coded::Coded;
 
 use crate::{CacheLimits, CachePlace, CacheStats};
 use disk::{HEADER, io, now_secs, path_of, read_tile, scan, touch, write_private};

@@ -2,8 +2,8 @@
 //!
 //! Pattern: Value object – the ordered area, narrowed to the levels the source has.
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{Coverage, SourceInfo, TileCode, ZoomRange};
-use fs_types::coded::Coded;
 
 /// `coverage` on the levels `info` says the source has.
 ///

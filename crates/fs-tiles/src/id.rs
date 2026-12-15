@@ -4,8 +4,8 @@
 
 use std::f64::consts::PI;
 
-use fs_types::GeoPoint;
-use fs_types::coded::Coded;
+use fs_kernel_types::GeoPoint;
+use fs_kernel_types::coded::Coded;
 
 use crate::{TileCode, Zoom};
 

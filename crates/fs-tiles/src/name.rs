@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object – checked once; it can be shown and written into an archive, and is never a path.
 
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::TileCode;
 

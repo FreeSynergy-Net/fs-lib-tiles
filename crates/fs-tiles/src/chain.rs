@@ -9,7 +9,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use fs_delivery::{Reach, SourceId, Sourced, Terms};
 use fs_interfaces::Capabilities;
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::none::no_source;
 use crate::{SourceInfo, TileCode, TileData, TileId, TileSource, ZoomRange};

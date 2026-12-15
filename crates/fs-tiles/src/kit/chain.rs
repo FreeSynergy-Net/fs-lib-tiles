@@ -6,9 +6,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run};
 use fs_delivery::{LoginNeed, Reach, SecretPlacement, SourceId, Sourced, Terms};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types_conformance::{
+    Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run,
+};
 use futures_util::future::{BoxFuture, FutureExt};
 
 use super::TilesKitCode;

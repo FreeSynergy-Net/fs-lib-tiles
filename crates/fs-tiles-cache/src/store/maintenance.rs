@@ -5,8 +5,8 @@
 
 use std::fs;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 
 use super::disk::{io, path_of, shelves};
 use super::index::Inner;

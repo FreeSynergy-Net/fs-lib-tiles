@@ -10,8 +10,8 @@ use fs_delivery::{
     ByteRange, Credential, DeliveryCode, HttpReach, RangeAnswer, Reach, RemoteAddress, Secret,
     SourceId, Sourced, Terms,
 };
+use fs_kernel_types::coded::{Coded, ErrorCode};
 use fs_tiles::TileCode;
-use fs_types::coded::{Coded, ErrorCode};
 
 use crate::RangeRead;
 

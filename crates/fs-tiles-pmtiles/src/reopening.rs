@@ -11,8 +11,8 @@ use std::time::Instant;
 
 use async_trait::async_trait;
 use fs_delivery::{DataVersion, Reach, SourceId, Sourced, Terms};
+use fs_kernel_types::coded::{Coded, ErrorCode};
 use fs_tiles::{SourceInfo, TileCode, TileData, TileId, TileLimits, TileSource};
-use fs_types::coded::{Coded, ErrorCode};
 
 pub use timing::OpenTiming;
 

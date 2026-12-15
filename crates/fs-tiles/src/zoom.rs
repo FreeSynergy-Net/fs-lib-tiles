@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object – checked once against the active limits.
 
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::{TileCode, TileLimits};
 

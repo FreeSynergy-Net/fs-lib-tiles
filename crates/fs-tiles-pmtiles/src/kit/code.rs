@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object – the catalog of the kit behind `ErrorCode`.
 
-use fs_conformance::{Coded, ErrorCode, Verdict};
+use fs_kernel_types_conformance::{Coded, ErrorCode, Verdict};
 
 /// The promise that was broken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

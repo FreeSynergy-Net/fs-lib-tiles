@@ -14,8 +14,8 @@ use async_trait::async_trait;
 use fs_delivery::{DataVersion, Reach, SourceId, Sourced, Terms, Use};
 use fs_interfaces::Capabilities;
 use fs_kernel_decision::Ruling;
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{SourceInfo, TileCode, TileData, TileId, TileSource};
-use fs_types::coded::Coded;
 
 use crate::TileStore;
 use crate::store::Shelf;

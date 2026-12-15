@@ -6,8 +6,8 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 use toml::{Table, Value};
 
 /// The declaration file this crate ships.

@@ -3,9 +3,11 @@
 //! Pattern: Strategy – each rule is one promise.
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run};
 use fs_delivery::Use;
 use fs_kernel_decision::Ruling;
+use fs_kernel_types_conformance::{
+    Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run,
+};
 use fs_tiles::TileSource;
 use fs_tiles::kit::Fixture;
 use futures_util::future::{FutureExt, LocalBoxFuture};

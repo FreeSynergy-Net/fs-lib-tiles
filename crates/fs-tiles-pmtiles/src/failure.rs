@@ -7,8 +7,8 @@ use std::error::Error;
 use std::fmt;
 use std::io;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 use pmtiles::PmtError;
 
 /// Our failure inside an error of the foreign reader.

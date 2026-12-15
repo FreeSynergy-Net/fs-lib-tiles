@@ -8,8 +8,8 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::Path;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 
 fn refused() -> Coded<TileCode> {
     Coded::new(TileCode::CachePlace)

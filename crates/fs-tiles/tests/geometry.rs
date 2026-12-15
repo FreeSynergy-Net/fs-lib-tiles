@@ -3,8 +3,8 @@
 //! Pattern: Value object – ids and coverage are checked through their public values only.
 
 use fs_geo::{Bounds, Latitude, Longitude};
+use fs_kernel_types::GeoPoint;
 use fs_tiles::{Coverage, TileCode, TileId, TileLimits, Zoom, ZoomRange};
-use fs_types::GeoPoint;
 
 fn zoom(level: u8) -> Zoom {
     Zoom::new(level, &TileLimits::default()).unwrap()

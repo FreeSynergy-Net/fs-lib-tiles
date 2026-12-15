@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use async_trait::async_trait;
 use fs_delivery::{Reach, SourceId, Sourced, Terms};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::{TileCode, TileData, TileId, TileSource};
 

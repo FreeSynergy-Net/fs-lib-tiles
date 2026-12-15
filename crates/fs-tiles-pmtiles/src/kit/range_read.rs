@@ -5,8 +5,10 @@
 use std::num::NonZeroU32;
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run};
 use fs_delivery::{ByteRange, RangeAnswer};
+use fs_kernel_types_conformance::{
+    Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run,
+};
 use futures_util::future::{FutureExt, LocalBoxFuture};
 
 use super::PmtilesKitCode;

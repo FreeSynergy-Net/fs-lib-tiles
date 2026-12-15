@@ -585,8 +585,9 @@ dependencies = [
 
 [[package]]
 name = "fs-conformance"
-version = "0.1.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-types?rev=8f25e487b0a0b5b51759bdea99f6e4cbebe6a395#8f25e487b0a0b5b51759bdea99f6e4cbebe6a395"
+version = "0.1.13"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "acf3ce881cae851b4251ac6f4261e9b2df6ff20d3af9bf50d45c9339ef37f3b4"
 dependencies = [
  "fs-kernel-types-conformance",
 ]
@@ -669,12 +670,14 @@ source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=25fb5d
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.1.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-types?rev=8f25e487b0a0b5b51759bdea99f6e4cbebe6a395#8f25e487b0a0b5b51759bdea99f6e4cbebe6a395"
+version = "0.1.13"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "13745b8eb66e8ee24057a259bd00622f9ff8db73543b19de408087014165a853"
 dependencies = [
  "capnp",
  "chrono",
  "geo-uri",
+ "gtin-validate",
  "idna",
  "iri-string",
  "jiff-tzdb",
@@ -695,8 +698,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-conformance"
-version = "0.1.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-types?rev=8f25e487b0a0b5b51759bdea99f6e4cbebe6a395#8f25e487b0a0b5b51759bdea99f6e4cbebe6a395"
+version = "0.1.13"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "1962acf0cfbd1ecf9a9e2bea0d153f2e3b0ce778a4c9d92f19c9a6abc9d2e94c"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
@@ -724,13 +728,13 @@ dependencies = [
  "async-trait",
  "bytes",
  "fast_hilbert",
- "fs-conformance",
  "fs-delivery",
  "fs-geo",
  "fs-interfaces",
  "fs-kernel-decision",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
  "fs-settings",
- "fs-types",
  "futures-util",
  "tokio",
  "toml 0.9.12+spec-1.1.0",
@@ -741,14 +745,14 @@ name = "fs-tiles-cache"
 version = "0.0.1"
 dependencies = [
  "async-trait",
- "fs-conformance",
  "fs-delivery",
  "fs-interfaces",
  "fs-kernel-decision",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
  "fs-settings",
  "fs-tiles",
  "fs-tiles-pmtiles",
- "fs-types",
  "futures-util",
  "proptest",
  "rustix",
@@ -766,12 +770,12 @@ dependencies = [
  "brotli 8.0.4",
  "bytes",
  "flate2",
- "fs-conformance",
  "fs-delivery",
  "fs-geo",
+ "fs-kernel-types",
+ "fs-kernel-types-conformance",
  "fs-settings",
  "fs-tiles",
- "fs-types",
  "futures-util",
  "pmtiles",
  "serde_json",
@@ -787,10 +791,10 @@ dependencies = [
  "fs-delivery",
  "fs-geo",
  "fs-kernel-decision",
+ "fs-kernel-types",
  "fs-settings",
  "fs-tiles",
  "fs-tiles-pmtiles",
- "fs-types",
  "pmtiles",
  "tempfile",
  "tokio",
@@ -799,8 +803,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-types?rev=8f25e487b0a0b5b51759bdea99f6e4cbebe6a395#8f25e487b0a0b5b51759bdea99f6e4cbebe6a395"
+version = "0.1.13"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "e3fd34172bf7449dc373fb57f08ee5a5fa2ff881e679348b3ef09791a4a5b98f"
 dependencies = [
  "fs-kernel-types",
 ]
@@ -977,6 +982,12 @@ dependencies = [
  "r-efi 7.2.0",
  "rand_core 0.10.1",
 ]
+
+[[package]]
+name = "gtin-validate"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8dcd052304ae859a92970ad73e443155a1683e3c95f92ec9104cba739d2e64c"
 
 [[package]]
 name = "hash32"
