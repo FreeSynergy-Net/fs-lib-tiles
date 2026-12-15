@@ -575,8 +575,9 @@ dependencies = [
 
 [[package]]
 name = "fs-components-words"
-version = "0.7.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=c746450c41d28a66ede450851870d7dd8fe43e27#c746450c41d28a66ede450851870d7dd8fe43e27"
+version = "0.8.1"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "73e7738f61d7e690cd0d67a6915508c0596d51662a71372b4fc5bf12d9e58774"
 dependencies = [
  "fs-types",
  "serde",
@@ -718,8 +719,9 @@ dependencies = [
 
 [[package]]
 name = "fs-settings"
-version = "0.7.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?rev=c746450c41d28a66ede450851870d7dd8fe43e27#c746450c41d28a66ede450851870d7dd8fe43e27"
+version = "0.8.1"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "b965ec693614a364ed9f29e0495ff69bf7a5fa7035a01156be26dbf3e31ad97c"
 dependencies = [
  "fs-components-words",
  "fs-interfaces",

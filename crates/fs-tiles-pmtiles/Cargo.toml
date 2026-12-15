@@ -34,7 +34,7 @@ futures-util = { version = "0.3", default-features = false, features = ["alloc"]
 
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
-fs-settings = { version = "0.7.0", registry = "freesynergy" }
+fs-settings = { version = "0.8.1", registry = "freesynergy" }
 tempfile = "3"
 fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy" }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
