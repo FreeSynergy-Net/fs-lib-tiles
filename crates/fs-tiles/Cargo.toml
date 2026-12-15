@@ -19,12 +19,11 @@ fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-g
 # DEV-ONLY (RH-2, branches unreviewed/rh2-tiles and rh2-tiles-b only): fs-delivery is not served on the registry; unreviewed/rh1-chain-c head a4484865ba2667facdcaeb7a400f65dc7d565438. Card in CHECKLIST.md: replace by the registry pin; no landing on main with a git source.
 fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "a4484865ba2667facdcaeb7a400f65dc7d565438" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
-# DEV-ONLY (RH-2): the licence names of a source record, as in fs-delivery; git until the 0.7.0 line is served (card in CHECKLIST.md).
-fs-kernel-license = { version = "0.7.0", git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
+fs-kernel-license = { version = "0.7.1", registry = "freesynergy" }
 # The provider rule (ADR 0045): `Capabilities`.
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.1", registry = "freesynergy" }
 # The decision standard: a verdict of the terms is a `Ruling`.
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.1", registry = "freesynergy" }
 fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 async-trait = "0.1"
