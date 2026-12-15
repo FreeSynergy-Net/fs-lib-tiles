@@ -8,8 +8,8 @@
 use std::sync::{Arc, OnceLock};
 
 use bytes::Bytes;
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileLimits};
-use fs_types::coded::Coded;
 use pmtiles::{AsyncBackend, BackendResponse, Compression, PmtError, PmtResult};
 
 use crate::decode::bounded;

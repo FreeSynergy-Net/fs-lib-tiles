@@ -2,8 +2,8 @@
 //!
 //! Pattern: Strategy consumer – counts the tiles exactly and measures a few, spread evenly over the area.
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{ByteSize, Coverage, TileCode, TileCount, TileSource, Zoom};
-use fs_types::coded::Coded;
 
 /// Pattern: Value object – how many tiles to measure; none only counts, without a request.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

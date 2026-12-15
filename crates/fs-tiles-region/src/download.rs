@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use fs_delivery::Use;
 use fs_kernel_decision::Ruling;
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{ByteSize, TileCode, TileCount, TileSource};
 use fs_tiles_pmtiles::{ArchiveAbout, ArchivePath, ArchiveReport, PmtilesWriter};
-use fs_types::coded::Coded;
 
 use crate::estimate::{Estimate, SampleSize, estimate};
 use crate::observer::{Carry, Progress, ProgressObserver};

@@ -9,14 +9,10 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.99"
 repository = "https://github.com/FreeSynergy-Net/fs-lib-tiles"
 
-# DEV-ONLY (CLAUDE.md 4b): the 0.7.0 interfaces line, the base kinds of fs-kernel-types and the settings library are not in the registry yet.
+# DEV-ONLY (CLAUDE.md 4b): the 0.7.0 interfaces line and the settings library are not in the registry yet.
 # This block MUST be removed before any release; then take the registry versions.
 # Form found by the starter probe: the table named by the registry index URL.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-# fs-kernel-types 8f25e487 (0.1.11 line); `fs-types` is its pointer crate. The same rev in all maps libs and modules.
-fs-kernel-types = { git = "https://github.com/FreeSynergy-Net/fs-kernel-types", rev = "8f25e487b0a0b5b51759bdea99f6e4cbebe6a395" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-kernel-types", rev = "8f25e487b0a0b5b51759bdea99f6e4cbebe6a395" }
-fs-conformance = { git = "https://github.com/FreeSynergy-Net/fs-kernel-types", rev = "8f25e487b0a0b5b51759bdea99f6e4cbebe6a395" }
 # The crates of the interfaces next/0.7.0 head 25fb5d99 (renamed R-2: fs-kernel-*; the old names are pointer crates of the same repo).
 fs-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }
 fs-agreement-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "25fb5d99984ad8445dc3899a5828a9ece6b12534" }

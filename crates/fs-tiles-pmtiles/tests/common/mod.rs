@@ -9,10 +9,10 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use fs_delivery::{HttpReach, RemoteAddress, RemoteRules, Terms, UserAgent};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileId, TileLimitValues, TileLimits, Zoom};
 use fs_tiles_pmtiles::testutil::{RangeServer, write_labelled};
 use fs_tiles_pmtiles::{ArchivePath, FileRange, HttpRange, OpenTiming, PmtilesArchive, Reopening};
-use fs_types::coded::Coded;
 
 pub const UA: &str = "FreeSynergy-Maps-test/0.2 (+https://freesynergy.example)";
 // As numbered in the PMTiles header.

@@ -10,8 +10,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common::*;
-use fs_conformance::{Applied, Mutant, MutantId, Options, RuleId, Suite, prove};
 use fs_delivery::{ByteRange, Permission, RangeAnswer, Reach, SourceId, Sourced, Terms};
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types_conformance::{Applied, Mutant, MutantId, Options, RuleId, Suite, prove};
 use fs_tiles::TileCode;
 use fs_tiles_pmtiles::kit::{
     HostileFixture, HostileSuite, RangeReadFixture, RangeReadSuite, Serve, check_range_read,
@@ -19,7 +20,6 @@ use fs_tiles_pmtiles::kit::{
 };
 use fs_tiles_pmtiles::testutil::{RangeServer, write_fixture};
 use fs_tiles_pmtiles::{ArchivePath, FileRange, RangeRead};
-use fs_types::coded::Coded;
 use futures_util::FutureExt;
 
 async fn local(path: PathBuf) -> FileRange {

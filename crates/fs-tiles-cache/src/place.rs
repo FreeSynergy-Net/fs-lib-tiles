@@ -4,8 +4,8 @@
 
 use std::path::{Component, Path, PathBuf};
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 
 /// Pattern: Value object – the directory of a cache; made for this user alone when the store opens, and refused
 /// when it exists and others can reach it.

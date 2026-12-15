@@ -7,7 +7,7 @@ mod defaults;
 use std::num::NonZeroUsize;
 use std::sync::LazyLock;
 
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::{ByteSize, TileCode, Zoom};
 

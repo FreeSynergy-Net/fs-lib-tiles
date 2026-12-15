@@ -1,6 +1,6 @@
 //! Counted things.
 //!
-//! Pattern: Value object – a number that says what it counts. `ByteSize` belongs into `fs-types` (card).
+//! Pattern: Value object – a number that says what it counts. `ByteSize` belongs into `fs-kernel-types` (card).
 
 /// Pattern: Value object – a size in bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

@@ -6,9 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
-use fs_conformance::{Applied, Mutant, MutantId, Options, RuleId, prove};
 use fs_delivery::{Permission, Reach, SourceId, Sourced, Terms};
 use fs_interfaces::Capabilities;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types_conformance::{Applied, Mutant, MutantId, Options, RuleId, prove};
 use fs_tiles::kit::{
     ChainFixture, ChainSuite, Fixture, MakeChain, TileSourceFixture, TileSourceSuite, check_chain,
     check_tile_source,
@@ -17,7 +18,6 @@ use fs_tiles::{
     MemoryTiles, NoTiles, SourceInfo, TileChain, TileCode, TileData, TileId, TileLimits,
     TileSource, Zoom, ZoomRange,
 };
-use fs_types::coded::Coded;
 
 fn zoom(level: u8) -> Zoom {
     Zoom::new(level, &TileLimits::default()).unwrap()

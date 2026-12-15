@@ -8,8 +8,8 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use fs_delivery::{DataVersion, Permission, Reach, SourceId, Sourced, Terms};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{ByteSize, TileCode, TileData, TileId, TileLimits, TileSource, Zoom};
-use fs_types::coded::Coded;
 
 use crate::store::Shelf;
 use crate::{CacheLimits, CachePlace, Cached, TileStore};

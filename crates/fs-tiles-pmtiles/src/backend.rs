@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use fs_delivery::ByteRange;
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 use pmtiles::{AsyncBackend, BackendResponse, PmtResult};
 
 use crate::RangeRead;

@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileData, TileLimits};
-use fs_types::coded::Coded;
 
 use super::index::Key;
 use super::private;

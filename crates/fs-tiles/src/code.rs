@@ -1,8 +1,8 @@
 //! Why tile work is not done, as codes (ADR 0057).
 //!
-//! Pattern: Value object – the catalog of this crate family behind the shared `ErrorCode` of `fs-types`.
+//! Pattern: Value object – the catalog of this crate family behind the shared `ErrorCode` of `fs-kernel-types`.
 
-use fs_types::coded::ErrorCode;
+use fs_kernel_types::coded::ErrorCode;
 
 /// What is wrong.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

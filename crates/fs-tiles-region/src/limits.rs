@@ -4,8 +4,8 @@
 
 mod defaults;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileCount, TileLimits};
-use fs_types::coded::Coded;
 
 /// No profile allows more tiles in one region (floor of this crate).
 const CEILING: u64 = 5_000_000;

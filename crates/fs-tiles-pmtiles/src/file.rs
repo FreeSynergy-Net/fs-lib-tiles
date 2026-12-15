@@ -7,8 +7,8 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use fs_delivery::{ByteRange, RangeAnswer, Reach, SourceId, Sourced, Terms};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;
-use fs_types::coded::Coded;
 use pmtiles::{AsyncBackend, FileBackend};
 
 use crate::RangeRead;

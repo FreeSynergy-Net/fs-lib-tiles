@@ -5,7 +5,9 @@
 mod cases;
 
 use async_trait::async_trait;
-use fs_conformance::{Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run};
+use fs_kernel_types_conformance::{
+    Cx, Options, Report, Rule, RuleId, Suite, SuiteId, Verdict, run,
+};
 use futures_util::future::LocalBoxFuture;
 
 use super::PmtilesKitCode;

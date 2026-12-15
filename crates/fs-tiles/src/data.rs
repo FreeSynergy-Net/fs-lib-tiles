@@ -6,7 +6,7 @@ use std::fmt;
 
 use bytes::Bytes;
 use fs_geo::Bounds;
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::{ByteSize, TileCode, TileLimits, ZoomRange};
 

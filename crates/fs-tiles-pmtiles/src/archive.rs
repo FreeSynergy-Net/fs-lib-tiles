@@ -9,8 +9,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use fs_delivery::{DataVersion, Reach, SourceId, Sourced, Terms};
 use fs_geo::{Bounds, Latitude, Longitude};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{SourceInfo, TileCode, TileData, TileId, TileLimits, TileSource, Zoom, ZoomRange};
-use fs_types::coded::Coded;
 use pmtiles::{AsyncPmTilesReader, Compression, Header, TileCoord, TileType};
 use tokio::sync::Semaphore;
 

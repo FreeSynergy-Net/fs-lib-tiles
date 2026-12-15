@@ -5,7 +5,7 @@
 //! It is NOT `fs_delivery::SourceId` (the identity of a source in the delivery base); this is only the name the
 //! host's source list gives a source, the key under which its setting stands.
 
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::TileCode;
 

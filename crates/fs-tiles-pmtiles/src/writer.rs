@@ -8,8 +8,8 @@ mod temporary;
 
 use std::fs;
 
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{ByteSize, Coverage, TileCode, TileCount, TileData, TileId, TileLimits};
-use fs_types::coded::Coded;
 use pmtiles::{PmTilesStreamWriter, TileCoord, TileId as ArchiveId};
 
 use temporary::Temporary;

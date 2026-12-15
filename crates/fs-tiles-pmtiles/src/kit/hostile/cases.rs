@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use fs_delivery::{ByteRange, RangeAnswer, Reach, SourceId, Sourced, Terms};
+use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileId, TileLimits, TileSource, Zoom};
-use fs_types::coded::Coded;
 
 use super::Serve;
 use crate::testutil::{archive, big_directory, brotli, directory, gzip, leaf_at_zero};
