@@ -16,7 +16,8 @@ conformance = ["dep:fs-kernel-types-conformance", "dep:futures-util", "fs-delive
 [dependencies]
 # Until fs-lib-geo and fs-lib-delivery are tagged: the reviewed-pending heads of their pushed branches.
 fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "7fd0605b31ccd445ae6db2bfa895e77a76bfb096" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "85d37b2d21e93a65deaeb40fcb64723c7220d492" }
+# DEV-ONLY: the source record of the branch unreviewed/sc2-record of fs-lib-delivery (card in CHECKLIST.md: replace by the registry pin when the delivery version is served).
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "67337ac5474c0c9b9d8459ae5cb87bfa572647e1" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 # The provider rule (ADR 0045): `Capabilities`.
 fs-interfaces = { version = "0.7.0", registry = "freesynergy" }

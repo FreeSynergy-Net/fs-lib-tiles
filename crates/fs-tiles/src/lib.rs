@@ -19,6 +19,7 @@ mod limits;
 mod memory;
 mod name;
 mod none;
+mod record;
 mod size;
 mod source;
 mod source_name;
@@ -35,6 +36,11 @@ pub use limits::{TileLimitValues, TileLimits};
 pub use memory::MemoryTiles;
 pub use name::RegionName;
 pub use none::NoTiles;
+pub use record::{
+    Applicability, ChainBuilt, ChainLink, ChainProfile, ChainSubject, Crs, KindName, LinkRole,
+    MatrixSet, OpenEnv, OpenedSources, ReaderKind, Readers, Scoped, TileKind, TileMatrix,
+    TileSourceRecord,
+};
 pub use size::{ByteSize, TileCount};
 pub use source::TileSource;
 pub use source_name::SourceName;

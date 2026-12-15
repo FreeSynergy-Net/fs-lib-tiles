@@ -22,3 +22,7 @@
   the terms of the source forbid loading ahead or offline use; `ProgressObserver`/`Carry`. Moved from fs-maps.
 - A `TileChain` claims no login of its own. `DataVersion` is the one of `fs-delivery`.
 - `fs-tiles`: `SourceName`, the checked name of a source in the host's source list (lower kebab, 1 to 48); not `fs_delivery::SourceId`.
+- Tile source record and chain profile, interfaces only (SC-2, bodies `todo!()` until SC-3): `TileSourceRecord` (extends
+  `fs_delivery::SourceRecord`), `TileKind` with the `ReaderKind` objects and the `Readers` registry, `TileMatrix`,
+  `ChainProfile` (subject `map-chain`), `Applicability`, `Scoped`, `OpenedSources`; kit `check_tile_record`,
+  `check_chain_profile`, `check_attribution_floor`.
