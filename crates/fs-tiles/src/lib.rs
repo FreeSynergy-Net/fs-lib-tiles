@@ -21,6 +21,7 @@ mod name;
 mod none;
 mod size;
 mod source;
+mod source_name;
 mod zoom;
 
 pub use chain::TileChain;
@@ -36,4 +37,5 @@ pub use name::RegionName;
 pub use none::NoTiles;
 pub use size::{ByteSize, TileCount};
 pub use source::TileSource;
+pub use source_name::SourceName;
 pub use zoom::{Zoom, ZoomRange};
