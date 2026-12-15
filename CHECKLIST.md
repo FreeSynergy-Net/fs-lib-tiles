@@ -14,3 +14,4 @@ What is left to complete this repo.
 - [x] `TileLink::new` refuses a source whose terms or reach differ from the record's: the record is the one truth; kit row `tile-link.record-is-the-truth` (2026-12-15).
 - [ ] A reprojecting adapter for other coordinate systems than Web-Mercator (`Crs` has one value).
 - [x] Credit of the ANSWERING link: `TileChain::answer` returns `Answered { by, fallback }` (2026-12-15).
+- [ ] FULL review and mutation tests of fs-tiles-pmtiles, fs-tiles-cache and fs-tiles-region (remote fetch, cache, hostile PMTiles) before V1 (advisor b9, 15.12.).

@@ -15,7 +15,7 @@ testutil = ["tokio/net", "tokio/io-util"]
 conformance = ["testutil", "dep:fs-kernel-types-conformance", "dep:futures-util", "fs-delivery/conformance"]
 
 [dependencies]
-fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
+fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
 fs-delivery = { version = "0.0.1", registry = "freesynergy", features = ["http"] }
 fs-geo = { version = "0.0.1", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
@@ -38,7 +38,7 @@ fs-settings = { version = "0.8.1", registry = "freesynergy" }
 tempfile = "3"
 fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy" }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
-fs-tiles = { version = "0.0.1", path = "../fs-tiles", features = ["conformance"] }
+fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles", features = ["conformance"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 
 [[test]]

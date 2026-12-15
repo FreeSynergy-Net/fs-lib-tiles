@@ -9,8 +9,8 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
-fs-tiles-pmtiles = { version = "0.0.1", path = "../fs-tiles-pmtiles" }
+fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
+fs-tiles-pmtiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles-pmtiles" }
 fs-delivery = { version = "0.0.1", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }

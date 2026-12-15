@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.0.1 (not released)
+## 0.0.1 - 15.12.2026
+
+Working version, only lightly tested, may change.
 
 - RH-2 b (branch `unreviewed/rh2-tiles-b`, delivery `unreviewed/rh1-chain-c`): a host-supplied link
   (`TileChain::new`, `TileLink::host_supplied`) is made with `SourceRecord::host_supplied`: no licence (`NotStated`),
