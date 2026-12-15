@@ -14,15 +14,15 @@ conformance = ["dep:fs-conformance", "dep:futures-util", "fs-tiles/conformance"]
 
 [dependencies]
 fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0" }
-fs-types = { version = "0.1.7", registry = "freesynergy" }
-fs-interfaces = { version = "0.6.3", registry = "freesynergy" }
-fs-kernel-decision = { version = "0.6.3", registry = "freesynergy" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "51472085639c260b631b2af7d0520cf3c8857399" }
+fs-types = { version = "0.1", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
 async-trait = "0.1"
 # The directory of a source and version: a server writes the version, so the name must not be forgeable.
 sha2 = "0.10"
 toml = "0.9"
-fs-conformance = { version = "0.1.7", registry = "freesynergy", optional = true }
+fs-conformance = { version = "0.1", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 
 [target.'cfg(unix)'.dependencies]
@@ -31,9 +31,9 @@ rustix = { version = "1", features = ["process"] }
 
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
-fs-settings = { version = "0.5.0", registry = "freesynergy" }
+fs-settings = { version = "0.7.0", registry = "freesynergy" }
 fs-tiles-pmtiles = { version = "0.0.1", path = "../fs-tiles-pmtiles", features = ["testutil"] }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0", features = ["http"] }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "51472085639c260b631b2af7d0520cf3c8857399", features = ["http"] }
 proptest = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "macros"] }

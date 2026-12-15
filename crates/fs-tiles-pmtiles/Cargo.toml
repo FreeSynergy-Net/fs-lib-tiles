@@ -16,9 +16,9 @@ conformance = ["testutil", "dep:fs-conformance", "dep:futures-util", "fs-deliver
 
 [dependencies]
 fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "7fd2917eaad4c5b93b52f742bc403031bf7b09e0", features = ["http"] }
-fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "a82497304dbcae24e9d67a168e104825efbe176c" }
-fs-types = { version = "0.1.7", registry = "freesynergy" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "51472085639c260b631b2af7d0520cf3c8857399", features = ["http"] }
+fs-geo = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-geo", rev = "cfa34c0a8fe0d469f6b5bb3abf69073328476b85" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 async-trait = "0.1"
 bytes = "1"
 # The foreign reader stays behind this crate. No `zstd` (a C library), no `http-async`: bytes come through RangeRead.
@@ -29,14 +29,14 @@ flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 brotli = "8"
 tokio = { version = "1", features = ["rt", "sync", "time"] }
 toml = "0.9"
-fs-conformance = { version = "0.1.7", registry = "freesynergy", optional = true }
+fs-conformance = { version = "0.1", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
-fs-settings = { version = "0.5.0", registry = "freesynergy" }
+fs-settings = { version = "0.7.0", registry = "freesynergy" }
 tempfile = "3"
-fs-conformance = { version = "0.1.7", registry = "freesynergy" }
+fs-conformance = { version = "0.1", registry = "freesynergy" }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 fs-tiles = { version = "0.0.1", path = "../fs-tiles", features = ["conformance"] }
 tokio = { version = "1", features = ["rt", "macros"] }
