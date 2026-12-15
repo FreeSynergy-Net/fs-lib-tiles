@@ -30,6 +30,18 @@ pub enum TilesKitCode {
     Failure,
     /// A chain claimed a login of its own, or lost the tile of a link that has one.
     Login,
+    /// A rule of the generic source record failed on a tile record.
+    Generic,
+    /// A record names a kind no reader is loaded for.
+    Kind,
+    /// A tile matrix the reader cannot read, or a WMTS without its matrix set.
+    Matrix,
+    /// The scope of a record does not say what its area and zoom range say.
+    Scope,
+    /// An offline credit on a record whose terms forbid offline use.
+    Offline,
+    /// A viewer hid, dropped or invented the credit of a source it used.
+    Credits,
 }
 
 impl ErrorCode for TilesKitCode {
@@ -47,6 +59,12 @@ impl ErrorCode for TilesKitCode {
         Self::Refused,
         Self::Failure,
         Self::Login,
+        Self::Generic,
+        Self::Kind,
+        Self::Matrix,
+        Self::Scope,
+        Self::Offline,
+        Self::Credits,
     ];
 
     fn as_str(self) -> &'static str {
@@ -62,6 +80,12 @@ impl ErrorCode for TilesKitCode {
             Self::Refused => "refused",
             Self::Failure => "failure",
             Self::Login => "login",
+            Self::Generic => "generic",
+            Self::Kind => "kind",
+            Self::Matrix => "matrix",
+            Self::Scope => "scope",
+            Self::Offline => "offline",
+            Self::Credits => "credits",
         }
     }
 }

@@ -16,7 +16,7 @@ impl AskedZoom {
     /// The facet of a request for `zoom`.
     #[must_use]
     pub fn facet(zoom: Zoom) -> Facet {
-        Facet::new(ZoomDimension::name_of(), Box::new(Self(zoom)))
+        Facet::new(ZoomDimension::name_of_dimension(), Box::new(Self(zoom)))
     }
 }
 
@@ -33,14 +33,16 @@ impl ZoomDimension {
         Self { zooms }
     }
 
-    pub(crate) fn name_of() -> DimensionName {
+    /// The registry key of the dimension.
+    #[must_use]
+    pub fn name_of_dimension() -> DimensionName {
         DimensionName::parse("zoom").unwrap_or_else(|_| unreachable!("`zoom` is a checked word"))
     }
 }
 
 impl Dimension for ZoomDimension {
     fn name(&self) -> DimensionName {
-        Self::name_of()
+        Self::name_of_dimension()
     }
 
     fn covers(&self, asked: &Facet) -> Covered {

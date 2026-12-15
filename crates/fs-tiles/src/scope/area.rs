@@ -17,7 +17,7 @@ impl AskedArea {
     /// The facet of a request for `tile`.
     #[must_use]
     pub fn facet(tile: TileId) -> Facet {
-        Facet::new(AreaDimension::name_of(), Box::new(Self(tile)))
+        Facet::new(AreaDimension::name_of_dimension(), Box::new(Self(tile)))
     }
 }
 
@@ -34,14 +34,16 @@ impl AreaDimension {
         Self { bounds }
     }
 
-    pub(crate) fn name_of() -> DimensionName {
+    /// The registry key of the dimension.
+    #[must_use]
+    pub fn name_of_dimension() -> DimensionName {
         DimensionName::parse("area").unwrap_or_else(|_| unreachable!("`area` is a checked word"))
     }
 }
 
 impl Dimension for AreaDimension {
     fn name(&self) -> DimensionName {
-        Self::name_of()
+        Self::name_of_dimension()
     }
 
     fn covers(&self, asked: &Facet) -> Covered {

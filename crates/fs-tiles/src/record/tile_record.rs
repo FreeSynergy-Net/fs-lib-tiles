@@ -143,3 +143,12 @@ impl Recorded for TileSourceRecord {
         &self.scope
     }
 }
+
+#[cfg(all(test, feature = "conformance"))]
+impl TileSourceRecord {
+    /// A record whose scope says something else than its area: the hostile of the kit's scope row.
+    pub(crate) fn with_scope(mut self, scope: Scope) -> Self {
+        self.scope = scope;
+        self
+    }
+}

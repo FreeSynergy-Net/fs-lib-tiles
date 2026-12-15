@@ -6,18 +6,13 @@
 use std::sync::Arc;
 
 use fs_delivery::{
-    Attribution, Cells, Checked, EndpointTemplate, Reach, Recorded, RemoteRules, Scope, SourceId,
-    SourceKindName, SourceRecord, Sourced, StaleLimit, Terms,
+    Reach, Recorded, Scope, SourceId, SourceKindName, SourceRecord, Sourced, Status, Terms,
 };
-use fs_kernel_license::LicenseName;
-use fs_kernel_types::{BasicValue, Date, ObjectName, Reference, Text, TextObject, Translated};
 
 use super::TileSourceRecord;
+use super::supplied::supplied_record;
 use super::tile_record::scope_of;
 use crate::TileSource;
-
-/// The day a host-supplied source is "checked": the day this adapter was written, a constant of the adapter.
-const SUPPLIED_ON: &str = "2026-12-15";
 
 /// Pattern: Adapter – a tile source with the record and scope a chain asks about. Its id, terms and reach are the
 /// source's own, so the credit of the answering link stays.
@@ -26,6 +21,7 @@ pub struct TileLink {
     base: SourceRecord,
     scope: Scope,
     chain_id: SourceId,
+    kind: SourceKindName,
 }
 
 impl TileLink {
@@ -34,6 +30,7 @@ impl TileLink {
     pub fn new(source: Arc<dyn TileSource>, record: &TileSourceRecord) -> Self {
         Self {
             chain_id: source.id().clone(),
+            kind: tile_kind(),
             base: record.base().clone(),
             scope: scope_of(&record.area()),
             source,
@@ -48,9 +45,28 @@ impl TileLink {
     pub fn host_supplied(source: Arc<dyn TileSource>) -> Self {
         Self {
             chain_id: source.id().clone(),
-            base: supplied_record(source.terms().attribution()),
+            kind: tile_kind(),
+            base: supplied_record(source.terms().attribution(), Status::Enabled),
             scope: Scope::everything(),
             source,
+        }
+    }
+
+    /// A link made of exactly these parts: the kit builds sources of any kind, scope and state with it.
+    #[cfg(feature = "conformance")]
+    #[must_use]
+    pub(crate) fn described(
+        source: Arc<dyn TileSource>,
+        base: SourceRecord,
+        kind: SourceKindName,
+        scope: Scope,
+    ) -> Self {
+        Self {
+            chain_id: source.id().clone(),
+            source,
+            base,
+            kind,
+            scope,
         }
     }
 
@@ -74,38 +90,6 @@ impl TileLink {
     }
 }
 
-/// An enabled record for a source nobody catalogued. Every step is a constant: it cannot fail.
-fn supplied_record(credit: Option<&Attribution>) -> SourceRecord {
-    let fixed = |what: &str| -> ! { unreachable!("a constant of the adapter is valid: {what}") };
-    let name = TextObject::new(
-        ObjectName::parse("source.host-supplied").unwrap_or_else(|_| fixed("name")),
-        Translated::plain(Text::parse("Host-supplied tiles").unwrap_or_else(|_| fixed("text"))),
-    );
-    let endpoint = EndpointTemplate::parse(
-        "https://host-supplied.invalid/{z}/{x}/{y}",
-        &RemoteRules::default(),
-    )
-    .unwrap_or_else(|_| fixed("endpoint"));
-    let terms = credit.cloned().map_or_else(Terms::default, |credit| {
-        Terms::default().with_attribution(credit)
-    });
-    let day = Date::parse(SUPPLIED_ON).unwrap_or_else(|_| fixed("date"));
-    let research = Reference::parse("https://freesynergy.net/host-supplied")
-        .unwrap_or_else(|_| fixed("reference"));
-    let mut record = SourceRecord::draft(
-        SourceKindName::parse("tile").unwrap_or_else(|_| fixed("kind")),
-        name,
-        endpoint,
-        terms,
-        LicenseName::parse("CC0-1.0").unwrap_or_else(|_| fixed("licence")),
-    )
-    .verified(Checked::new(day, research), &Cells::none());
-    record
-        .enable(&day, &StaleLimit::shipped())
-        .unwrap_or_else(|_| fixed("enable"));
-    record
-}
-
 impl Sourced for TileLink {
     fn id(&self) -> &SourceId {
         &self.chain_id
@@ -126,10 +110,15 @@ impl Recorded for TileLink {
     }
 
     fn kind(&self) -> SourceKindName {
-        SourceKindName::parse("tile").unwrap_or_else(|_| unreachable!("`tile` is a checked word"))
+        self.kind.clone()
     }
 
     fn scope(&self) -> &Scope {
         &self.scope
     }
+}
+
+/// The kind of every record of this crate: a checked word.
+fn tile_kind() -> SourceKindName {
+    SourceKindName::parse("tile").unwrap_or_else(|_| unreachable!("`tile` is a checked word"))
 }

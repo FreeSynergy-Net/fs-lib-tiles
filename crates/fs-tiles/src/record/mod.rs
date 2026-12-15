@@ -8,6 +8,9 @@ mod kind;
 mod link;
 mod matrix;
 mod readers;
+mod supplied;
+#[cfg(feature = "conformance")]
+pub(crate) use supplied::supplied_record;
 mod tile_record;
 
 pub use kind::{KindName, TileKind};
