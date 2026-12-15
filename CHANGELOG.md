@@ -2,6 +2,14 @@
 
 ## 0.0.1 (not released)
 
+- RH-2 (branch `unreviewed/rh2-tiles`, delivery on a git source): `TileChain` is an adapter over
+  `fs_delivery::SourceChain` (scope, terms, reach and status questions before any ask; `TileChain::answer` names the
+  answering source and says whether it was a fallback). `TileChain::new` is deprecated for one release (links are
+  host-supplied: they cover everything); `TileChain::of_links` takes `TileLink`s and a `ChainOrder`. New: `TileSourceRecord`
+  (kind `tile`, scope of the dimensions `area` and `zoom`), `TileLink`, `AreaDimension`, `ZoomDimension`, `tile_want`,
+  `TileKind`/`KindName`, `ReaderKind`/`Readers`/`OpenEnv`, `MatrixSet`/`TileMatrix`/`Crs`, `ChainProfile` and the
+  profile subject `MapChainSubject` (`map-chain`). Kit: `check_tile_record` (5 rows), `check_attribution_floor`,
+  `check_tile_link_chain` (the generic chain rows on tile links), `check_tile_dimensions`.
 - `fs-tiles` (no I/O): `TileId`, `Zoom`, `ZoomRange`, `Coverage` (Hilbert order), `TileData`, `SourceInfo`,
   `DataVersion`, `TileSource`, `TileChain`, `NoTiles`, `MemoryTiles`, `TileLimits` (profile data under
   `fs.tiles.limit.*`, ceilings in code), `TileCode`, conformance kit (feature `conformance`). Moved from fs-maps.

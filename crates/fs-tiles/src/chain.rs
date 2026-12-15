@@ -84,6 +84,12 @@ impl TileChain {
         }
     }
 
+    /// The ids of the order that name no link of this chain: the note that they were ignored.
+    #[must_use]
+    pub fn ignored(&self) -> &[SourceId] {
+        self.chain.ignored()
+    }
+
     /// The tile, and who gave it (the credit goes to `by`; `fallback` says an earlier usable source failed).
     ///
     /// # Errors

@@ -38,8 +38,8 @@ pub use memory::MemoryTiles;
 pub use name::RegionName;
 pub use none::NoTiles;
 pub use record::{
-    Crs, KindName, MatrixSet, OpenEnv, ReaderKind, Readers, TileKind, TileLink, TileMatrix,
-    TileSourceRecord,
+    ChainProfile, Crs, KindName, MapChainSubject, MatrixSet, OpenEnv, ReaderKind, Readers,
+    TileKind, TileLink, TileMatrix, TileSourceRecord,
 };
 pub use scope::{AreaDimension, AskedArea, AskedZoom, ZoomDimension, tile_want};
 pub use size::{ByteSize, TileCount};

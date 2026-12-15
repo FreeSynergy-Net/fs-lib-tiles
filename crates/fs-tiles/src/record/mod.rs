@@ -7,6 +7,7 @@
 mod kind;
 mod link;
 mod matrix;
+mod profile;
 mod readers;
 mod supplied;
 #[cfg(feature = "conformance")]
@@ -16,5 +17,6 @@ mod tile_record;
 pub use kind::{KindName, TileKind};
 pub use link::TileLink;
 pub use matrix::{Crs, MatrixSet, TileMatrix};
+pub use profile::{ChainProfile, MapChainSubject};
 pub use readers::{OpenEnv, ReaderKind, Readers};
 pub use tile_record::TileSourceRecord;
