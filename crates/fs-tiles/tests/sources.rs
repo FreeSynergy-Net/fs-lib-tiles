@@ -2,6 +2,11 @@
 //!
 //! Pattern: Strategy – every source is used through the one trait.
 
+#![allow(
+    deprecated,
+    reason = "the tests of the chain keep the old constructor for one release"
+)]
+
 use std::sync::Arc;
 
 use fs_delivery::{LoginNeed, Permission, SecretPlacement, SourceId, Sourced, Terms, Use};

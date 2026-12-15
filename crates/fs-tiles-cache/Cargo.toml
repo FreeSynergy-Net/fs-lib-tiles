@@ -14,7 +14,7 @@ conformance = ["dep:fs-kernel-types-conformance", "dep:futures-util", "fs-tiles/
 
 [dependencies]
 fs-tiles = { version = "0.0.1", path = "../fs-tiles" }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "85d37b2d21e93a65deaeb40fcb64723c7220d492" }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "118810844e01cffdccd517bd15d29f9761ad7bfb" }
 fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
@@ -33,7 +33,7 @@ rustix = { version = "1", features = ["process"] }
 # The shipped catalog is checked with the real reader of the settings declaration format.
 fs-settings = { version = "0.7.0", registry = "freesynergy" }
 fs-tiles-pmtiles = { version = "0.0.1", path = "../fs-tiles-pmtiles", features = ["testutil"] }
-fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "85d37b2d21e93a65deaeb40fcb64723c7220d492", features = ["http"] }
+fs-delivery = { version = "0.0.1", git = "https://github.com/FreeSynergy-Net/fs-lib-delivery", rev = "118810844e01cffdccd517bd15d29f9761ad7bfb", features = ["http"] }
 proptest = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "macros"] }

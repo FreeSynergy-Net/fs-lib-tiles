@@ -586,10 +586,11 @@ dependencies = [
 [[package]]
 name = "fs-delivery"
 version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=85d37b2d21e93a65deaeb40fcb64723c7220d492#85d37b2d21e93a65deaeb40fcb64723c7220d492"
+source = "git+https://github.com/FreeSynergy-Net/fs-lib-delivery?rev=118810844e01cffdccd517bd15d29f9761ad7bfb#118810844e01cffdccd517bd15d29f9761ad7bfb"
 dependencies = [
  "async-trait",
  "fs-kernel-decision",
+ "fs-kernel-license",
  "fs-kernel-registry",
  "fs-kernel-types",
  "fs-kernel-types-conformance",
@@ -652,6 +653,17 @@ dependencies = [
  "fs-kernel-registry",
  "fs-types",
  "semver",
+]
+
+[[package]]
+name = "fs-kernel-license"
+version = "0.7.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=25fb5d99984ad8445dc3899a5828a9ece6b12534#25fb5d99984ad8445dc3899a5828a9ece6b12534"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-registry",
+ "fs-types",
+ "spdx",
 ]
 
 [[package]]
@@ -723,6 +735,7 @@ dependencies = [
  "fs-geo",
  "fs-interfaces",
  "fs-kernel-decision",
+ "fs-kernel-license",
  "fs-kernel-types",
  "fs-kernel-types-conformance",
  "fs-settings",
@@ -2301,6 +2314,15 @@ checksum = "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
 dependencies = [
  "libc",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "spdx"
+version = "0.13.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "25ee68a0bcb4ca2153e4ddaafe134777134e46913edbb2707e139ab5225959f6"
+dependencies = [
+ "smallvec",
 ]
 
 [[package]]

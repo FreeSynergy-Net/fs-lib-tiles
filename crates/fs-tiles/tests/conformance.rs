@@ -2,6 +2,11 @@
 //!
 //! Pattern: Strategy – the kit rules run on every source; each mutant is one broken strategy.
 
+#![allow(
+    deprecated,
+    reason = "the tests of the chain keep the old constructor for one release"
+)]
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 

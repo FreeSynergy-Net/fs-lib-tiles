@@ -19,6 +19,8 @@ mod limits;
 mod memory;
 mod name;
 mod none;
+mod record;
+mod scope;
 mod size;
 mod source;
 mod source_name;
@@ -35,6 +37,11 @@ pub use limits::{TileLimitValues, TileLimits};
 pub use memory::MemoryTiles;
 pub use name::RegionName;
 pub use none::NoTiles;
+pub use record::{
+    Crs, KindName, MatrixSet, OpenEnv, ReaderKind, Readers, TileKind, TileLink, TileMatrix,
+    TileSourceRecord,
+};
+pub use scope::{AreaDimension, AskedArea, AskedZoom, ZoomDimension, tile_want};
 pub use size::{ByteSize, TileCount};
 pub use source::TileSource;
 pub use source_name::SourceName;
