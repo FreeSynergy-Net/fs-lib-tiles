@@ -611,7 +611,8 @@ dependencies = [
 [[package]]
 name = "fs-geo"
 version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-lib-geo?rev=7fd0605b31ccd445ae6db2bfa895e77a76bfb096#7fd0605b31ccd445ae6db2bfa895e77a76bfb096"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "11199cc489bcf1794843c7cfcc7c993955f8b088b85cf20c46a95afb24748bcf"
 dependencies = [
  "fs-kernel-types",
  "geo",

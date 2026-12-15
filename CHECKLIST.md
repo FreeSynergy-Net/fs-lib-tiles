@@ -6,7 +6,7 @@ What is left to complete this repo.
 
 ## Repository handler RH-2 (branch `unreviewed/rh2-tiles`)
 
-- [x] DEV dependency: `fs-delivery` (branch `unreviewed/rh1-chain-c`, head a4484865ba2667facdcaeb7a400f65dc7d565438) and `fs-kernel-license` are git sources on this branch only: replace by the registry pin when the delivery version is served; no landing on main with a git source. (2026-12-15, branch unreviewed/repin-071-c: fs-delivery and fs-kernel-license are registry pins; the fs-geo git dependency stays until geo is served)
+- [x] DEV dependency: `fs-delivery` (branch `unreviewed/rh1-chain-c`, head a4484865ba2667facdcaeb7a400f65dc7d565438) and `fs-kernel-license` are git sources on this branch only: replace by the registry pin when the delivery version is served; no landing on main with a git source. (2026-12-15, branch unreviewed/repin-071-c: fs-delivery and fs-kernel-license are registry pins; fs-geo 0.0.1 now a registry pin too)
 - [ ] Readers behind `ReaderKind` have no bodies yet: `pmtiles-file` and `pmtiles-http` in `fs-tiles-pmtiles` (over `RangeRead`), `xyz`, `wmts`, `wms`, `vector-tiles` in a new member crate that owns the network code. A kind without a reader is refused by `Readers::open` (`source-unavailable`), never a panic.
 - [ ] `TileSourceRecord`: TOML `import`/`export` over `SourceRecord::import`; the offline credit generic in `fs_delivery::SourceRecord` if a second kind needs it.
 - [ ] `ChainProfile::read` reads local source ids only; an id that is an address needs `RemoteAddress` (card in fs-delivery: `SourceId` from its shown form). The shipped default profile (local providers, `world-base`, `osm-regional`, `osm-org-last-resort`) as data of the subject `map-chain` (SC-5).
