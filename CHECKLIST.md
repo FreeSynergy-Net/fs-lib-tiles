@@ -15,3 +15,29 @@ What is left to complete this repo.
 - [ ] A reprojecting adapter for other coordinate systems than Web-Mercator (`Crs` has one value).
 - [x] Credit of the ANSWERING link: `TileChain::answer` returns `Answered { by, fallback }` (2026-12-15).
 - [ ] FULL review and mutation tests of fs-tiles-pmtiles, fs-tiles-cache and fs-tiles-region (remote fetch, cache, hostile PMTiles) before V1 (advisor b9, 15.12.).
+- [ ] 21.12. Antimeridian boxes as two parts in coverage · the stock refuses boxes crossing the antimeridian; T0 decides with one test (decision needed)
+- [ ] 21.12. Attribution floor as kit row · The viewer cannot hide the attribution a source's terms demand; make it a kit row
+- [ ] 21.12. Attribution of the link that answered a tile · map should show the credit of the source that served the tile, not of all links
+- [ ] 21.12. Bundling OSM-derived world base needs licence answer · Only Natural Earth may be shipped as world base until a licence check says an OSM-derived extract may be bundled (ODbL share-alike) (decision needed)
+- [ ] 21.12. Cache size check on read and write from the active limit · no fixed 8 MiB in the cache crate; oversize files on disk are treated as missing
+- [ ] 21.12. Card: ByteSize to move to fs-types; tests/conformance.rs 236 lines
+- [ ] 21.12. Directory states the current version of each map · The signed directory names the current version; an old map stays usable, with an adjustable maximum age
+- [ ] 21.12. Full review and mutation tests of pmtiles, cache and region crates before V1
+- [ ] 21.12. Gate against keys in URL query · A key placement that puts a secret into the URL query is refused when the provider also offers a header, since logs keep URLs
+- [ ] 21.12. Get the crate into the registry index · Tag v0.0.1 exists, but CI publish produced no index row for fs-tiles
+- [ ] 21.12. Library declares Rust version 1.99 above the project floor · the floor moves from 1.89 to 1.95; lower the declaration or record which feature needs 1.99
+- [ ] 21.12. Map source registry with licence and attribution · Map sources are objects in a registry: OSM (crowd), OGC (official, free) and OHM (historical); licence and attribution are required per source; access to a source with a login comes from the vault
+- [ ] 21.12. Offline and prefetch use of the openstreetmap tile server is refused by data plus host floor · the two shipped forbidden rows stay as floor, profiles may only add hosts
+- [ ] 21.12. Re-check gate for old checked dates · A checked date older than a limit (for example 12 months) turns an enabled source into re-check, then disabled by profile
+- [ ] 21.12. Reader bodies behind ReaderKind · pmtiles-file, pmtiles-http, xyz, wmts, wms and vector-tiles readers still to write
+- [ ] 21.12. Remote tile chain must not claim a login of its first link · chain copies the first link's login requirement, so the host asks the vault for the chain and shows a false login-missing; delete that block and add a kit row
+- [ ] 21.12. Remove the token from stored addresses after the maps module lands · a legacy address with a token in its query still works but is redacted; refuse after M6
+- [ ] 21.12. Reprojecting adapter
+- [ ] 21.12. Stale cache answers only with offline permission · a cache may serve an expired copy only when the source terms also allow offline use; kit row with failing source
+- [ ] 21.12. Tile limits and remote rules as data with code floors · defaults ship in the settings catalog, profiles may only be stricter than the floors; table of 15 values
+- [ ] 21.12. Tiles as a resource with levels · Map tiles (PMTiles v3, Shortbread schema, OSM data with attribution, own copy) are loaded per city, then state, then country; a large map is the small maps together (like OsmAnd)
+- [ ] 21.12. TOML import and export of TileSourceRecord
+- [ ] 21.12. Two versions of the interfaces in one graph · The tile library pulls interfaces 0.6.3 and the decision crate 0.6.3, so a git-revision dependency from the map module would put two versions in one graph
+- [ ] 21.12. Unverified facts before the build · byte size type location in shared types, the decision Ruling name, the pmtiles writer API, and the bounding box behaviour are not checked
+- [ ] 21.12. Upstream directory-limit copy block in the pmtiles reader stays as a card · the copied directory size guard from the upstream pmtiles crate is kept until an upstream fix
+- [ ] 21.12. Writer for region archives with rename on finish · builder writes a hidden temporary file, becomes visible only on finish, supports gzip, brotli and no compression, never zstd
