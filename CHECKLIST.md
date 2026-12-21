@@ -41,3 +41,7 @@ What is left to complete this repo.
 - [ ] 21.12. Unverified facts before the build · byte size type location in shared types, the decision Ruling name, the pmtiles writer API, and the bounding box behaviour are not checked
 - [ ] 21.12. Upstream directory-limit copy block in the pmtiles reader stays as a card · the copied directory size guard from the upstream pmtiles crate is kept until an upstream fix
 - [ ] 21.12. Writer for region archives with rename on finish · builder writes a hidden temporary file, becomes visible only on finish, supports gzip, brotli and no compression, never zstd
+- [ ] 21.12. Chain order of map sources · two orders are written (local, regional, world base, osm.org versus world base, regional, osm.org); write one order once as default chain data
+- [ ] 21.12. Full security review of the map bundle before release · one review over the delivery base and the tile crates (network, archives, limits, token, terms)
+- [ ] 21.12. Tile cache folder refused when others can reach it · the folder must be owned by the user with no group or other bits, symlinks refused, never silently changed; Windows needs a profile-folder check
+- [ ] 21.12. Where the fallback tile server runs and what it costs · peer tiles first is already decided (decision needed)
