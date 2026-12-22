@@ -1,0 +1,19 @@
+[package]
+name = "fs-tiles-cut"
+description = "Cuts vector features (geo types, WGS-84) into Mapbox vector tiles for a zoom range, to be written by the PMTiles writer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
+fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
+# The foreign encoder and the geometry algorithms stay behind this crate (no type of theirs in a public signature but geo-types).
+geo = "0.34"
+mvt = "0.15"
+
+[dev-dependencies]
+mvt-reader = "2"
