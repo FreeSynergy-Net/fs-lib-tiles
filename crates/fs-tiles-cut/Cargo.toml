@@ -18,3 +18,8 @@ mvt = "0.15"
 
 [dev-dependencies]
 mvt-reader = "2"
+fs-tiles-pmtiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles-pmtiles" }
+fs-geo = { version = "0.0.2", registry = "freesynergy", default-features = false }
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "macros"] }
+fs-delivery = { version = "0.0.2", registry = "freesynergy" }

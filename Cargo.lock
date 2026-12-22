@@ -945,11 +945,16 @@ dependencies = [
 name = "fs-tiles-cut"
 version = "0.0.2"
 dependencies = [
+ "fs-delivery",
+ "fs-geo",
  "fs-kernel-types 0.2.1",
  "fs-tiles",
+ "fs-tiles-pmtiles",
  "geo",
  "mvt",
  "mvt-reader",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
