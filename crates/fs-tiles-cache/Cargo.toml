@@ -15,14 +15,14 @@ conformance = ["dep:fs-kernel-types-conformance", "dep:futures-util", "fs-tiles/
 [dependencies]
 fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
 fs-delivery = { version = "0.0.1", registry = "freesynergy" }
-fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-decision = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
+fs-interfaces = { version = "0.8.0", registry = "freesynergy" }
+fs-kernel-decision = { version = "0.8.1", registry = "freesynergy" }
 async-trait = "0.1"
 # The directory of a source and version: a server writes the version, so the name must not be forgeable.
 sha2 = "0.10"
 toml = "0.9"
-fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy", optional = true }
+fs-kernel-types-conformance = { version = "0.2.1", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 
 [target.'cfg(unix)'.dependencies]
@@ -31,7 +31,7 @@ rustix = { version = "1", features = ["process"] }
 
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
-fs-settings = { version = "0.8.1", registry = "freesynergy" }
+fs-settings = { version = "0.13.0", registry = "freesynergy" }
 fs-tiles-pmtiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles-pmtiles", features = ["testutil"] }
 fs-delivery = { version = "0.0.1", registry = "freesynergy", features = ["http"] }
 proptest = "1"

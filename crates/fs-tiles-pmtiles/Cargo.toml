@@ -18,7 +18,7 @@ conformance = ["testutil", "dep:fs-kernel-types-conformance", "dep:futures-util"
 fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
 fs-delivery = { version = "0.0.1", registry = "freesynergy", features = ["http"] }
 fs-geo = { version = "0.0.1", registry = "freesynergy" }
-fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
+fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
 async-trait = "0.1"
 bytes = "1"
 # The foreign reader stays behind this crate. No `zstd` (a C library), no `http-async`: bytes come through RangeRead.
@@ -29,14 +29,14 @@ flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 brotli = "8"
 tokio = { version = "1", features = ["rt", "sync", "time"] }
 toml = "0.9"
-fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy", optional = true }
+fs-kernel-types-conformance = { version = "0.2.1", registry = "freesynergy", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"], optional = true }
 
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
-fs-settings = { version = "0.8.1", registry = "freesynergy" }
+fs-settings = { version = "0.13.0", registry = "freesynergy" }
 tempfile = "3"
-fs-kernel-types-conformance = { version = "0.1.13", registry = "freesynergy" }
+fs-kernel-types-conformance = { version = "0.2.1", registry = "freesynergy" }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles", features = ["conformance"] }
 tokio = { version = "1", features = ["rt", "macros"] }
