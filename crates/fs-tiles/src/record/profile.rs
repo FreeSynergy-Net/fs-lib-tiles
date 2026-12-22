@@ -1,13 +1,13 @@
 //! The chain profile of a map: the order of its sources, as data.
 //!
 //! Pattern: Value object + Strategy in a Registry – a chain profile is one KIND of the base `profile` (subject `map-chain`
-//! of `fs_interfaces::object::ProfileSubject`, §7a.11): a named, stored list of source ids. The order is data; nothing
+//! of `fs_kernel_interfaces::object::ProfileSubject`, §7a.11): a named, stored list of source ids. The order is data; nothing
 //! here picks or changes its own profile. The order itself is `fs_delivery::ChainOrder` (the generic part, one for every
 //! kind of source); this object only READS it from a stored profile of the tile kind.
 
 use fs_delivery::{ChainOrder, SourceId};
-use fs_interfaces::module::{Refusal, kinds};
-use fs_interfaces::object::{Keyed, Node, ProfileRef, ProfileSubject};
+use fs_kernel_interfaces::module::{Refusal, kinds};
+use fs_kernel_interfaces::object::{Keyed, Node, ProfileRef, ProfileSubject};
 
 use crate::{TileChain, TileLink};
 

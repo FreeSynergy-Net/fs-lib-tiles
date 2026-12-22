@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use fs_delivery::{Permission, Reach, SourceId, Sourced, Terms};
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_kernel_types::coded::Coded;
 use fs_kernel_types_conformance::{Applied, Mutant, MutantId, Options, RuleId, prove};
 use fs_tiles::kit::{

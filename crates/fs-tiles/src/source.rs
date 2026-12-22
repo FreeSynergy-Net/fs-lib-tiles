@@ -5,7 +5,7 @@
 
 use async_trait::async_trait;
 use fs_delivery::Sourced;
-use fs_interfaces::Capabilities;
+use fs_kernel_interfaces::Capabilities;
 use fs_kernel_types::coded::Coded;
 
 use crate::{DataVersion, SourceInfo, TileCode, TileData, TileId};

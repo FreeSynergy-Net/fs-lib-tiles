@@ -674,10 +674,10 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "66d5a432ab9f89560aa04e827cd052acb03ae72169db8e3ae5b1fbf9762ea7f2"
 dependencies = [
  "async-trait",
- "fs-kernel-decision 0.8.4",
+ "fs-kernel-decision 0.8.6",
  "fs-kernel-license",
- "fs-kernel-registry 0.8.4",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-registry 0.8.6",
+ "fs-kernel-types 0.2.5",
  "fs-kernel-types-conformance",
  "rcgen",
  "reqwest",
@@ -697,7 +697,7 @@ version = "0.0.2"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "da00986b224af855ab8679ec529ef19637fbc73fe4d3b5036d59e6b5e1653b67"
 dependencies = [
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
 ]
 
 [[package]]
@@ -707,15 +707,6 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "1c1f523d8d885f839d6b0841bc4d0899f14916f5781ea39d2a502b34ba409c9d"
 dependencies = [
  "fs-kernel-interfaces 0.7.18",
-]
-
-[[package]]
-name = "fs-interfaces"
-version = "0.8.4"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "79bb2ec2482eb5591e5038de966486d8160953522cd2ca923abf64c78a11b92e"
-dependencies = [
- "fs-kernel-interfaces 0.8.4",
 ]
 
 [[package]]
@@ -730,12 +721,12 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.8.4"
+version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "06a2408d6d326b64327f34bbcbc23f617658a655219ce0ec12fadb1c340a9c55"
+checksum = "060838641f09bf7fdc4574ff534070c49db5f87b48ab6cccc2782203fdb01069"
 dependencies = [
- "fs-kernel-registry 0.8.4",
- "fs-types 0.2.2",
+ "fs-kernel-registry 0.8.6",
+ "fs-types 0.2.5",
 ]
 
 [[package]]
@@ -750,12 +741,12 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.8.4"
+version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c67799053054e7ddcdb33d42c4559fe9a58870d42bb52dcb76dd4b834d45585a"
+checksum = "26245a50a13a46de3884b9287814bbe7cbeb40134c10c52c02198446e72d1fef"
 dependencies = [
- "fs-kernel-registry 0.8.4",
- "fs-types 0.2.2",
+ "fs-kernel-registry 0.8.6",
+ "fs-types 0.2.5",
 ]
 
 [[package]]
@@ -777,16 +768,17 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.8.4"
+version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b0fb3d419dc582e4cbf8baf62350c2d7168e2433080b48e500e48a1949e0b36e"
+checksum = "332fed19f4a3a28276d4374b47397acaf9afee1b27ccbfe76fce76bea2bc5407"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-kernel-decision 0.8.4",
- "fs-kernel-formats 0.8.4",
- "fs-kernel-registry 0.8.4",
- "fs-types 0.2.2",
+ "fs-kernel-decision 0.8.6",
+ "fs-kernel-formats 0.8.6",
+ "fs-kernel-registry 0.8.6",
+ "fs-kernel-storage",
+ "fs-types 0.2.5",
  "semver",
  "serde_json",
  "toml 0.8.23",
@@ -794,13 +786,13 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-license"
-version = "0.8.4"
+version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6640831116cccc0f5f207ac24de4f62ee4c0abeed989b7e03d0c141e4f48bb33"
+checksum = "7e19e09b8153b7403d89a67d98f2fe0a44920349450b44135d4fc1d9a607b4e5"
 dependencies = [
- "fs-kernel-decision 0.8.4",
- "fs-kernel-registry 0.8.4",
- "fs-types 0.2.2",
+ "fs-kernel-decision 0.8.6",
+ "fs-kernel-registry 0.8.6",
+ "fs-types 0.2.5",
  "spdx",
 ]
 
@@ -812,9 +804,19 @@ checksum = "c3027279a0728a4e06a96e37f0991c0d5b41b5ae450ba8871ba3d6fc4e173c6d"
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.8.4"
+version = "0.8.6"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "546a6e0afb01fa59d7d88d6faec8f7c3d900d12ca095b2a3582a4968a333ca55"
+checksum = "a542889c64771c28e1392fdfda8ad2b14c6296b6c24cf1ab6afcf202279ef65e"
+
+[[package]]
+name = "fs-kernel-storage"
+version = "0.8.6"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "da49f05897856cdf8b553296b7771f9df45651d8f53eb4d7af38574ce73d95c3"
+dependencies = [
+ "async-trait",
+ "fs-types 0.2.5",
+]
 
 [[package]]
 name = "fs-kernel-types"
@@ -849,9 +851,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.2.2"
+version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "bbe15a8396087f53189b64847f7316517c9abc8023fde3a75f55c02f7cec2fd8"
+checksum = "b3858462e6bcb3a9356b712b492847b314022dc10754a71ee6d4710eff0d1719"
 dependencies = [
  "capnp",
  "caseless",
@@ -880,12 +882,12 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types-conformance"
-version = "0.2.2"
+version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "55226767087b7c471c794c8ccdb2bf031f173cc882261e0c10d8ed0ae80aca10"
+checksum = "73e3e4f465acdb683fe52bf547623f5f78b0dbad9efc2af7af75b471c16c5b2f"
 dependencies = [
  "async-trait",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
 ]
 
 [[package]]
@@ -895,7 +897,7 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "1cc36c78ac965a84c0abf3f4c7b2cbe46d2e8ca72252bdedc37738e54e327dfb"
 dependencies = [
  "fs-components-words",
- "fs-interfaces 0.7.18",
+ "fs-interfaces",
  "fs-kernel-decision 0.7.18",
  "fs-kernel-registry 0.7.18",
  "fs-types 0.1.21",
@@ -913,10 +915,10 @@ dependencies = [
  "fast_hilbert",
  "fs-delivery",
  "fs-geo",
- "fs-interfaces 0.8.4",
- "fs-kernel-decision 0.8.4",
+ "fs-kernel-decision 0.8.6",
+ "fs-kernel-interfaces 0.8.6",
  "fs-kernel-license",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
  "fs-kernel-types-conformance",
  "fs-settings",
  "futures-util",
@@ -930,9 +932,9 @@ version = "0.0.2"
 dependencies = [
  "async-trait",
  "fs-delivery",
- "fs-interfaces 0.8.4",
- "fs-kernel-decision 0.8.4",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-decision 0.8.6",
+ "fs-kernel-interfaces 0.8.6",
+ "fs-kernel-types 0.2.5",
  "fs-kernel-types-conformance",
  "fs-settings",
  "fs-tiles",
@@ -952,7 +954,7 @@ version = "0.0.2"
 dependencies = [
  "fs-delivery",
  "fs-geo",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
  "fs-tiles",
  "fs-tiles-pmtiles",
  "geo",
@@ -972,7 +974,7 @@ dependencies = [
  "flate2",
  "fs-delivery",
  "fs-geo",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
  "fs-kernel-types-conformance",
  "fs-settings",
  "fs-tiles",
@@ -990,8 +992,8 @@ version = "0.0.2"
 dependencies = [
  "fs-delivery",
  "fs-geo",
- "fs-kernel-decision 0.8.4",
- "fs-kernel-types 0.2.2",
+ "fs-kernel-decision 0.8.6",
+ "fs-kernel-types 0.2.5",
  "fs-settings",
  "fs-tiles",
  "fs-tiles-pmtiles",
@@ -1012,11 +1014,11 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.2.2"
+version = "0.2.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "71beb41d3f53cf7a35bd3789da0cc051077982248454d489580a34f190c544a2"
+checksum = "e86f56e5dbb3405e4d840d39194bee32908b2c96ed7c20f5274a3f1c4de319ef"
 dependencies = [
- "fs-kernel-types 0.2.2",
+ "fs-kernel-types 0.2.5",
 ]
 
 [[package]]

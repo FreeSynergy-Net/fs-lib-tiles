@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use fs_delivery::{Permission, SourceId, Terms};
-use fs_interfaces::module::Value;
-use fs_interfaces::object::{Node, ProfileRef, ProfileSubject};
+use fs_kernel_interfaces::module::Value;
+use fs_kernel_interfaces::object::{Node, ProfileRef, ProfileSubject};
 use fs_tiles::{
     ChainProfile, MapChainSubject, MemoryTiles, TileData, TileId, TileLimits, TileLink, Zoom,
 };
