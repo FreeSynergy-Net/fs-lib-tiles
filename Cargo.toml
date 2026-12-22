@@ -9,7 +9,3 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.99"
 repository = "https://github.com/FreeSynergy-Net/fs-lib-tiles"
 
-# LOCAL until fs-geo and fs-delivery are released on the 0.8 family (goes before any tag).
-[patch.freesynergy]
-fs-geo = { path = "../fs-lib-geo/crates/fs-geo" }
-fs-delivery = { path = "../fs-lib-delivery/crates/fs-delivery" }

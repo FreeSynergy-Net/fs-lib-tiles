@@ -1,4 +1,6 @@
 //! Clipping one geometry, already in tile coordinates, to the window of a tile (the tile plus a margin).
+//!
+//! Pattern: Template Method - one fixed order of steps (intersect with the window, orient, simplify); the geometry kinds fill the steps.
 
 use geo::algorithm::orient::{Direction, Orient};
 use geo::{BooleanOps, Coord, Geometry, LineString, MultiLineString, MultiPolygon, Polygon, Rect};

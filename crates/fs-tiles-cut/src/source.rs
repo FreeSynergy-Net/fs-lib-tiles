@@ -1,4 +1,6 @@
 //! What goes into the cutter.
+//!
+//! Pattern: Adapter - the port the cutter reads features from; a data format package implements it, the cutter knows no format.
 
 use fs_kernel_types::coded::Coded;
 use fs_tiles::TileCode;

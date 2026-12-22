@@ -1,4 +1,6 @@
 //! Web-Mercator: longitude and latitude to the tile's own coordinates.
+//!
+//! Pattern: Value Object - a pure function over coordinates (no state): the Web-Mercator projection of a point into a tile.
 
 use geo::Coord;
 

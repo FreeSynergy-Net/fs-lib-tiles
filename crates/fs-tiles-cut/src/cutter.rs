@@ -1,4 +1,6 @@
 //! The cutter: all features in, one tile at a time out.
+//!
+//! Pattern: Pipeline - features in, per tile: select, project, clip, encode; one tile at a time out so memory stays bounded.
 
 use fs_kernel_types::coded::Coded;
 use fs_tiles::{TileCode, TileData, TileId, TileLimits};
