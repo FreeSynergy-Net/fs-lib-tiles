@@ -41,3 +41,4 @@ What is left to complete this repo.
 - [ ] 21.12. Unverified facts before the build · byte size type location in shared types, the decision Ruling name, the pmtiles writer API, and the bounding box behaviour are not checked
 - [ ] 21.12. Upstream directory-limit copy block in the pmtiles reader stays as a card · the copied directory size guard from the upstream pmtiles crate is kept until an upstream fix
 - [ ] 21.12. Writer for region archives with rename on finish · builder writes a hidden temporary file, becomes visible only on finish, supports gzip, brotli and no compression, never zstd
+- [x] (23.12.2026) Policy decisions and evidence of the deleted fs-maps DESIGN.md/RESEARCH.md extracted into DESIGN.md (advisor card K1; the full original stays in the fs-maps branch archive/2026-12-23/pre-data-only)
