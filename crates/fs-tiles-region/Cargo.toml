@@ -9,16 +9,16 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
-fs-tiles-pmtiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles-pmtiles" }
-fs-delivery = { version = "0.0.1", registry = "freesynergy" }
+fs-tiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles" }
+fs-tiles-pmtiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles-pmtiles" }
+fs-delivery = { version = "0.0.2", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
 fs-kernel-decision = { version = "0.8.1", registry = "freesynergy" }
 toml = "0.9"
 tokio = { version = "1", features = ["time"] }
 
 [dev-dependencies]
-fs-geo = { version = "0.0.1", registry = "freesynergy" }
+fs-geo = { version = "0.0.2", registry = "freesynergy", default-features = false }
 # The shipped catalog is checked with the real reader of the settings declaration format.
 fs-settings = { version = "0.13.0", registry = "freesynergy" }
 tempfile = "3"

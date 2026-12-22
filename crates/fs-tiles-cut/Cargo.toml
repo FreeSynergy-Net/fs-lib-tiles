@@ -9,10 +9,11 @@ repository.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
-fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
+fs-tiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles" }
 fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
 # The foreign encoder and the geometry algorithms stay behind this crate (no type of theirs in a public signature but geo-types).
 geo = "0.34"
+# `compute` of fs-geo is not needed here: this crate uses `geo` itself.
 mvt = "0.15"
 
 [dev-dependencies]

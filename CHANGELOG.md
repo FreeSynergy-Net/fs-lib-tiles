@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.2 - 23.12.2026
+
+- Changed: the kernel family is the 0.8 one (types 0.2.1, interfaces 0.8.0, decision 0.8.1, license 0.8.0, settings 0.13.0; pin only), `fs-geo` and `fs-delivery` 0.0.2.
+- Changed: `fs-geo` is used without its `compute` feature (only `Bounds`, `Latitude`, `Longitude`), so the trait crate `fs-tiles` pulls no `geo` and no `rstar`.
+- Added: crate `fs-tiles-cut` (cuts geo features into vector tiles; first slice for the world base).
+
 ## 0.0.1 - 15.12.2026
 
 Working version, only lightly tested, may change.

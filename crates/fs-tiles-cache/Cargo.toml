@@ -13,8 +13,8 @@ publish = ["freesynergy"]
 conformance = ["dep:fs-kernel-types-conformance", "dep:futures-util", "fs-tiles/conformance"]
 
 [dependencies]
-fs-tiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles" }
-fs-delivery = { version = "0.0.1", registry = "freesynergy" }
+fs-tiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles" }
+fs-delivery = { version = "0.0.2", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.1", registry = "freesynergy" }
 fs-interfaces = { version = "0.8.0", registry = "freesynergy" }
 fs-kernel-decision = { version = "0.8.1", registry = "freesynergy" }
@@ -32,8 +32,8 @@ rustix = { version = "1", features = ["process"] }
 [dev-dependencies]
 # The shipped catalog is checked with the real reader of the settings declaration format.
 fs-settings = { version = "0.13.0", registry = "freesynergy" }
-fs-tiles-pmtiles = { version = "0.0.1", registry = "freesynergy", path = "../fs-tiles-pmtiles", features = ["testutil"] }
-fs-delivery = { version = "0.0.1", registry = "freesynergy", features = ["http"] }
+fs-tiles-pmtiles = { version = "0.0.2", registry = "freesynergy", path = "../fs-tiles-pmtiles", features = ["testutil"] }
+fs-delivery = { version = "0.0.2", registry = "freesynergy", features = ["http"] }
 proptest = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "macros"] }
