@@ -42,3 +42,10 @@ What is left to complete this repo.
 - [ ] 21.12. Upstream directory-limit copy block in the pmtiles reader stays as a card · the copied directory size guard from the upstream pmtiles crate is kept until an upstream fix
 - [ ] 21.12. Writer for region archives with rename on finish · builder writes a hidden temporary file, becomes visible only on finish, supports gzip, brotli and no compression, never zstd
 - [x] (23.12.2026) Policy decisions and evidence of the deleted fs-maps DESIGN.md/RESEARCH.md extracted into DESIGN.md (advisor card K1; the full original stays in the fs-maps branch archive/2026-12-23/pre-data-only)
+
+## Maps lane cards (31.12.2026)
+
+- [ ] 31.12. Region plan row: the zoom range is clamped to the source's range and the tiles that are missing are counted (row of the old fs-maps region tests that is not carried yet).
+- [ ] 31.12. Source chain row `a_chain_asks_nobody_about_a_tile_that_cannot_exist` (a tile address beyond the source's zoom or outside its bounds is answered without any fetch); old fs-maps row, not carried yet.
+- [ ] 31.12. Provider terms as source records (SC-5) only after the twelve unverified facts of the sources cut are closed; the OSM tile policy (no offline, attribution, no hotlink) and the Protomaps terms stay as text until then; only Natural Earth may be bundled as world base.
+- [ ] 31.12. Licence check: `cargo deny check licenses` with the release tool's deny config says "licenses ok" (31.12.); repeat at every dependency change (`pmtiles`, `mvt`, `mvt-reader`, `geo`, `brotli`).
