@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Changed (R5 registry-switch; AI-assisted by Claude Sonnet 5.5): the address of our crate repository is the sparse index of the Repository: `.cargo/config.toml` and the `source` lines of `Cargo.lock`, nothing else (the named shape of `fs-ci pin-deps --registry`); no pin, no code change.
+
 ## 0.0.2 - 23.12.2026
 
 - Changed: the kernel family is the 0.8 one (types 0.2.1, interfaces 0.8.0, decision 0.8.1, license 0.8.0, settings 0.13.0; pin only), `fs-geo` and `fs-delivery` 0.0.2.
